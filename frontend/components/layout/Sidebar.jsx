@@ -8,8 +8,10 @@ import { navigationConfig } from "@/src/config/navigation";
 
 function matchesHref(pathname, href) {
   if (!href) return false;
-  const cleanHref = href.split("?")[0];
-  return pathname === cleanHref;
+  // Normaliza la barra final: con output: "export" + trailingSlash las rutas
+  // vivas terminan en "/" (/dashboard/) y los href canónicos no (/dashboard).
+  const normaliza = (ruta) => (ruta || "").split("?")[0].replace(/\/+$/, "") || "/";
+  return normaliza(pathname) === normaliza(href);
 }
 
 export function Sidebar({ isCollapsed, isMobileOpen, onCloseMobile }) {

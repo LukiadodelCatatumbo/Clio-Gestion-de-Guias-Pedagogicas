@@ -81,3 +81,12 @@
 {"fecha":"2026-11-27T11:08:04-05:00","usuario":"coordinador","accion":"login"}
 {"fecha":"2026-11-27T11:25:23-05:00","usuario":"coordinador","accion":"login"}
 {"fecha":"2026-11-27T11:26:01-05:00","usuario":"coordinador","accion":"logout"}
+{"fecha":"2026-11-27T13:01:22-05:00","usuario":"cmendoza","accion":"login"}
+{"fecha":"2026-11-27T13:06:33-05:00","usuario":"cmendoza","accion":"crear","detalle":"Fundamentos de Programación"}
+{"fecha":"2026-11-27T13:09:15-05:00","usuario":"cmendoza","accion":"logout"}
+{"fecha":"2026-11-27T13:09:16-05:00","usuario":"superadmin","accion":"login"}
+{"fecha":"2026-11-27T13:09:30-05:00","usuario":"superadmin","accion":"eliminar","detalle":"Fundamentos de Programación"}
+{"fecha":"2026-11-27T13:10:26-05:00","usuario":"superadmin","accion":"logout"}
+{"fecha":"2026-11-27T13:10:27-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-27T13:10:46-05:00","usuario":"coordinador","accion":"aprobar","detalle":"Programación Orientada a Objetos"}
+{"fecha":"2026-11-27T13:11:05-05:00","usuario":"coordinador","accion":"devolver","detalle":"Estructuras de Datos y Algoritmos"}

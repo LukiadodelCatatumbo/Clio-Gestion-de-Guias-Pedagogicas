@@ -89,15 +89,15 @@
     "programa": "Análisis y Desarrollo de Software (ADSO)",
     "contenido": "",
     "autor": "cmendoza",
-    "estado": "revision",
+    "estado": "borrador",
     "etiquetas": [
       "algoritmos"
     ],
     "momentos": [],
-    "comentario": "",
+    "comentario": "Falta la rúbrica de evaluación y los indicadores de resultado en el momento 3. Reenvíe con esos ajustes.",
     "inhabilitada": false,
     "createdAt": "2026-11-13T15:41:04-05:00",
-    "updatedAt": "2026-11-19T16:06:19-05:00"
+    "updatedAt": "2026-11-27T13:11:05-05:00"
   },
   {
     "id": "pg-1795110531113543415",
@@ -191,7 +191,7 @@
     "programa": "Análisis y Desarrollo de Software (ADSO)",
     "contenido": "",
     "autor": "lgomez",
-    "estado": "revision",
+    "estado": "aprobada",
     "etiquetas": [
       "Java"
     ],
@@ -216,6 +216,6 @@
     "comentario": "",
     "inhabilitada": false,
     "createdAt": "2026-11-27T11:07:37-05:00",
-    "updatedAt": "2026-11-27T11:07:37-05:00"
+    "updatedAt": "2026-11-27T13:10:46-05:00"
   }
 ]

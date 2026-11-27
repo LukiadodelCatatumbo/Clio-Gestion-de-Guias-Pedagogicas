@@ -220,10 +220,7 @@ export function Header({ onToggleSidebar, isSearchOpen, onOpenSearch, onCloseSea
         <div className="relative">
           <button
             type="button"
-            onClick={() => {
-              setProfileOpen((prev) => !prev);
-              setNotifOpen(false);
-            }}
+            onClick={() => setProfileOpen((prev) => !prev)}
             title="Mi Cuenta"
             aria-label="Menú de perfil de usuario"
             aria-expanded={profileOpen}

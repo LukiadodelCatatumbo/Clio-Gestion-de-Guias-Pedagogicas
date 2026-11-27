@@ -8,7 +8,7 @@ const isBrowser = typeof document !== "undefined";
 
 /**
  * El tema de la app se aplica con la clase `dark` en `documentElement`
- * (`components/layout/OlympoHeader.jsx`). Nos suscribimos al atributo `class`
+ * (el `Header` del shell). Nos suscribimos al atributo `class`
  * con `MutationObserver` en vez de sincronizar estado con un efecto, que es la
  * regla de AGENTS §4.1.
  * @param {() => void} onStoreChange

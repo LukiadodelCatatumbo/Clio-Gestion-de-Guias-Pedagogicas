@@ -113,7 +113,7 @@ function normalizeSpotlightItem(item, idx) {
 
   return {
     id: item.id || `spot-${idx}`,
-    title: item.title || "Elemento Olympo",
+    title: item.title || "Elemento",
     subtitle:
       item.subtitle ||
       `Acceso directo institucional • ${item.href || "/dashboard"}`,
@@ -129,7 +129,7 @@ function normalizeSpotlightItem(item, idx) {
 export function GlobalSearchBar({
   isOpen: externalOpen,
   onClose: externalOnClose,
-  placeholder = "Buscar en Olympo (personas, fichas, centros, currículo)...",
+  placeholder = "Buscar guías, módulos y acciones…",
 }) {
   const router = useRouter();
   const containerRef = useRef(null);
@@ -466,7 +466,7 @@ export function GlobalSearchBar({
             isOpen && activeIndex >= 0 ? `global-search-option-${activeIndex}` : undefined
           }
           aria-autocomplete="list"
-          aria-label="Buscar en Olympo"
+          aria-label="Buscar en la plataforma"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -508,7 +508,7 @@ export function GlobalSearchBar({
         <div
           id="global-search-listbox"
           role="listbox"
-          aria-label="Resultados de búsqueda global en Olympo"
+          aria-label="Resultados de búsqueda global"
           className="fixed sm:absolute left-2 right-2 sm:left-0 sm:right-0 top-[5.25rem] sm:top-[calc(100%+0.5rem)] z-50 sm:w-full sm:min-w-[520px] lg:min-w-[620px] max-w-2xl mx-auto rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl text-slate-900 dark:text-white border border-slate-200/80 dark:border-slate-700/80 shadow-2xl overflow-hidden origin-top animate-scale-in"
         >
           {/* Cabecera: Pills de Categoría + Chips de Historial Rápido */}
@@ -685,7 +685,7 @@ export function GlobalSearchBar({
             <span>
               {hasActiveQuery
                 ? `${filteredResults.length} ${filteredResults.length === 1 ? "resultado" : "resultados"}`
-                : "Búsqueda Global Olympo"}
+                : "Búsqueda global"}
             </span>
           </div>
         </div>

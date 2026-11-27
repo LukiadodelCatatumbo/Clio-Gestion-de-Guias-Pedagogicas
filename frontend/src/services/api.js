@@ -2,8 +2,7 @@
  * ============================================================================
  * CAPA DE SERVICIOS: Cliente HTTP de la API REST del backend Go
  * ============================================================================
- * fetch() nativo (axios está prohibido por el stack-manifest del estándar
- * Olympo). El backend es la única fuente de verdad: los nombres de campos y
+ * fetch() nativo (axios está prohibido por el stack-manifest del estándar). El backend es la única fuente de verdad: los nombres de campos y
  * payloads son el contrato REST intacto — no alterar.
  *
  * Base URL: NEXT_PUBLIC_API_BASE_URL (vacío = mismo origen en producción,

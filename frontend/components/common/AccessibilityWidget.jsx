@@ -82,12 +82,11 @@ export function AccessibilityWidget() {
   const panelRef = useRef(null);
   const toggleBtnRef = useRef(null);
 
-  // 1. Hidratación inicial desde localStorage (compatible con claves olympo_* y keiros_*)
+  // 1. Hidratación inicial desde localStorage (claves app_*, en paridad con el script anti-FOUC del layout)
   useEffect(() => {
     try {
       const storedFs =
-        window.localStorage.getItem("olympo_fontSize") ||
-        window.localStorage.getItem("keiros_fontSize");
+        window.localStorage.getItem("app_fontSize");
       if (storedFs && VALID_FONT_SIZES.has(storedFs)) {
         setFontSize(storedFs);
       } else if (document.documentElement.dataset.fontSize && VALID_FONT_SIZES.has(document.documentElement.dataset.fontSize)) {
@@ -95,8 +94,7 @@ export function AccessibilityWidget() {
       }
 
       const storedHc =
-        window.localStorage.getItem("olympo_highContrast") ??
-        window.localStorage.getItem("keiros_highContrast");
+        window.localStorage.getItem("app_highContrast");
       if (storedHc !== null) {
         setHighContrast(storedHc === "true");
       } else {
@@ -123,25 +121,21 @@ export function AccessibilityWidget() {
 
     try {
       if (fontSize === "16px") {
-        window.localStorage.removeItem("olympo_fontSize");
-        window.localStorage.removeItem("keiros_fontSize");
-      } else {
-        window.localStorage.setItem("olympo_fontSize", fontSize);
-        window.localStorage.setItem("keiros_fontSize", fontSize);
-      }
+        window.localStorage.removeItem("app_fontSize");
+              } else {
+        window.localStorage.setItem("app_fontSize", fontSize);
+              }
       if (!highContrast) {
-        window.localStorage.removeItem("olympo_highContrast");
-        window.localStorage.removeItem("keiros_highContrast");
-      } else {
-        window.localStorage.setItem("olympo_highContrast", "true");
-        window.localStorage.setItem("keiros_highContrast", "true");
-      }
+        window.localStorage.removeItem("app_highContrast");
+              } else {
+        window.localStorage.setItem("app_highContrast", "true");
+              }
     } catch {
       // Ignorar restricciones de storage
     }
   }, [fontSize, highContrast, ready]);
 
-  // 3. Tooltips descriptivos de acción ("Acción: ...") exclusivos cuando Alto Contraste está activo (paridad 1:1 Olympo)
+  // 3. Tooltips descriptivos de acción ("Acción: ...") exclusivos cuando Alto Contraste está activo (paridad 1:1 del estándar)
   useEffect(() => {
     if (typeof document === "undefined") return undefined;
 
@@ -298,11 +292,9 @@ export function AccessibilityWidget() {
       document.getElementById("high-contrast-action-tooltip")?.remove();
     }
     try {
-      window.localStorage.removeItem("olympo_fontSize");
-      window.localStorage.removeItem("keiros_fontSize");
-      window.localStorage.removeItem("olympo_highContrast");
-      window.localStorage.removeItem("keiros_highContrast");
-    } catch {
+      window.localStorage.removeItem("app_fontSize");
+            window.localStorage.removeItem("app_highContrast");
+          } catch {
       // Ignorar restricciones de storage
     }
   }, []);
@@ -325,7 +317,7 @@ export function AccessibilityWidget() {
         <Eye className="w-6 h-6" aria-hidden="true" />
       </button>
 
-      {/* Drawer lateral derecho de altura completa (AccessibilityPanel de Olympo real — backdrop nítido sin blur para ver cambios en vivo) */}
+      {/* Drawer lateral derecho de altura completa (backdrop nítido sin blur para ver cambios en vivo) */}
       {isOpen && (
         <div className="fixed inset-0 z-[70] flex justify-end">
           <button

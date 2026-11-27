@@ -9,7 +9,6 @@ export default function NotFound() {
           <div className="h-10 px-3 rounded-xl bg-white text-[#39A900] flex items-center justify-center font-black tracking-wider text-base">
             SENA
           </div>
-          <span className="font-bold text-lg">OLYMPO</span>
         </div>
       </header>
 
@@ -27,7 +26,7 @@ export default function NotFound() {
               Página no encontrada
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-              El recurso o módulo solicitado no existe o ha sido reubicado en la nueva estructura institucional de Olympo.
+              La página que buscas no existe o fue movida. Verifica la dirección o vuelve al panel principal.
             </p>
           </div>
 

@@ -341,7 +341,7 @@ export function Sidebar({ isCollapsed, isMobileOpen, onCloseMobile }) {
           />
           <div className="relative w-[18rem] max-w-[80vw] h-full bg-white dark:bg-slate-900 shadow-2xl flex flex-col z-50 animate-in slide-in-from-left duration-200">
             <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <span className="font-bold text-sm text-slate-900 dark:text-white">Menú Olympo</span>
+              <span className="font-bold text-sm text-slate-900 dark:text-white">Menú</span>
               <button
                 type="button"
                 onClick={onCloseMobile}

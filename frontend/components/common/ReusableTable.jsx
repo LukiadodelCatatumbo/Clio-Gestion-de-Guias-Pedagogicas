@@ -335,7 +335,7 @@ export function ReusableTable({
         </table>
       </div>
 
-      {/* 4. Pie de Paginación Integrado con Selector de Filas y Números de Página (Pagination.jsx de Olympo real) */}
+      {/* 4. Pie de Paginación Integrado con Selector de Filas y Números de Página (Pagination.jsx del estándar) */}
       <nav
         aria-label="Paginación de tabla"
         className="flex flex-col lg:flex-row justify-between items-center px-4 py-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 gap-3 text-xs sm:text-sm select-none"

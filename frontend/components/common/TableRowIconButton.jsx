@@ -3,7 +3,7 @@
 import React from "react";
 
 /**
- * Botón de acción por fila de tabla idéntico a Olympo real (`RegionColumns.jsx`).
+ * Botón de acción por fila de tabla del estándar.
  * - `variant="success"` / `"brand"`: caja esmeralda con icono `#39A900` que en hover pasa a fondo `#39A900` con icono blanco.
  * - `variant="ghost"`: neutro `slate`.
  * - `variant="danger"`: carmesí `rose` para acciones destructivas.

@@ -34,13 +34,31 @@ import { navigationConfig } from "@/src/config/navigation";
 
 const SESION_KEY = "sesion";
 
+// Estado inicial mientras llega GET /api/config. La pista de cuentas de
+// demostración se muestra desde el primer render (el backend las siembra con
+// estas mismas 10 cuentas y la clave compartida); la configuración real del
+// backend la reemplaza al cargar.
 const CONFIG_VACIA = {
   estados: {},
   roles: {},
   momentos: [],
   accionesAuditoria: {},
   accionesSesion: {},
-  demo: { clave: "", cuentas: [] },
+  demo: {
+    clave: "sena2026",
+    cuentas: [
+      { usuario: "superadmin", rol: "superadmin" },
+      { usuario: "coordinador", rol: "coordinador" },
+      { usuario: "cmendoza", rol: "instructor" },
+      { usuario: "arestrepo", rol: "instructor" },
+      { usuario: "jpalacios", rol: "instructor" },
+      { usuario: "lgomez", rol: "instructor" },
+      { usuario: "mtorres", rol: "instructor" },
+      { usuario: "dramirez", rol: "instructor" },
+      { usuario: "cruiz", rol: "instructor" },
+      { usuario: "svaldes", rol: "instructor" },
+    ],
+  },
 };
 
 function leerSesionGuardada() {

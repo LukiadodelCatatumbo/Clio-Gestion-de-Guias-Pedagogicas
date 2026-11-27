@@ -41,12 +41,12 @@ export default function RootLayout({ children }) {
     if (document.body) document.body.classList.toggle('dark', isDark);
     root.style.colorScheme = isDark ? 'dark' : 'light';
 
-    var hc = localStorage.getItem('olympo_highContrast') ?? localStorage.getItem('keiros_highContrast');
+    var hc = localStorage.getItem('app_highContrast');
     if (hc === 'true') {
       root.classList.add('high-contrast');
     }
 
-    var fs = localStorage.getItem('olympo_fontSize') || localStorage.getItem('keiros_fontSize');
+    var fs = localStorage.getItem('app_fontSize');
     if (fs && /^(14|16|18|20)px$/.test(fs)) {
       root.style.fontSize = fs;
       root.dataset.fontSize = fs;

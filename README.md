@@ -4,8 +4,8 @@ Plataforma web para la gestión de páginas pedagógicas (materiales de aprendiz
 asociados a programas de formación) del Servicio Nacional de Aprendizaje — SENA.
 
 **Stack:** Golang (backend, stdlib + `golang.org/x/crypto` para bcrypt) + **Next.js 15
-(App Router) + React 19 + Tailwind v3.4** (frontend) bajo el **estándar institucional
-SENA Olympo UI** (MIV 2024 / Resolución 1825 de 2024): tokens W3C DTCG, modo claro/oscuro/
+(App Router) + React 19 + Tailwind v3.4** (frontend) bajo el **estándar UI institucional
+SENA** (MIV 2024 / Resolución 1825 de 2024): tokens W3C DTCG, modo claro/oscuro/
 alto contraste AAA, componentes canónicos (`DashboardShell`, `ReusableTable`, `AccessibleDialog`,
 `useConfirm`/`useToast`, capa de gráficas Nivo) y gate de calidad `check-ap-compliance`
 (100/100 APPROVED). El build de producción del frontend es un **export estático** (`output: "export"`)
@@ -37,7 +37,7 @@ sena-pedagogica/
 │   │       └── salida/           # almacenjson (JSON + escritura atómica), memoria
 │   │                             # (sesiones + limitador), auditoriajsonl, bcryptseguro, cripto
 │   └── data/                     # paginas.json, usuarios.json, auditoria.jsonl (se crean al primer arranque)
-└── frontend/                     # Next.js 15 App Router bajo estándar Olympo UI
+└── frontend/                     # Next.js 15 App Router bajo estándar UI institucional
     ├── app/                      # Rutas: /login, /dashboard, /guias/{nueva,detalle,editar},
     │                             # /auditoria + layout (anti-FOUC, Confirm/Toast/Auth providers),
     │                             # loading/error/not-found, globals.css (tokens MIV + print GFPI-F-135)
@@ -293,8 +293,9 @@ cd frontend && pnpm run test:watch # modo observación
 # Lint del frontend
 cd frontend && pnpm lint
 
-# Gate de calidad del estándar Olympo UI (requiere dev server en :3099 y
-# backend en :8080; objetivo: 100/100 APPROVED, 32/32 detectores)
+# Gate de calidad del estándar UI (herramienta externa; el paquete conserva su
+# nombre original). Requiere dev server en :3099 y backend en :8080;
+# objetivo: 100/100 APPROVED, 32/32 detectores
 node <ruta-al-estándar>/sena-olympo-ui-standard/scripts/check-ap-compliance.mjs \
   frontend --url http://127.0.0.1:3099 --api-url http://127.0.0.1:8080 \
   --routes /,/login,/dashboard,/guias/nueva,/guias/detalle,/auditoria

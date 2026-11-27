@@ -90,3 +90,28 @@
 {"fecha":"2026-11-27T13:10:27-05:00","usuario":"coordinador","accion":"login"}
 {"fecha":"2026-11-27T13:10:46-05:00","usuario":"coordinador","accion":"aprobar","detalle":"Programación Orientada a Objetos"}
 {"fecha":"2026-11-27T13:11:05-05:00","usuario":"coordinador","accion":"devolver","detalle":"Estructuras de Datos y Algoritmos"}
+{"fecha":"2026-11-27T15:50:47-05:00","usuario":"lgomez","accion":"login"}
+{"fecha":"2026-11-27T15:54:04-05:00","usuario":"lgomez","accion":"login"}
+{"fecha":"2026-11-27T16:27:03-05:00","usuario":"cmendoza","accion":"login"}
+{"fecha":"2026-11-27T16:38:16-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-27T16:44:25-05:00","usuario":"cmendoza","accion":"login_fallido"}
+{"fecha":"2026-11-27T16:44:44-05:00","usuario":"cmendoza","accion":"login"}
+{"fecha":"2026-11-27T16:46:43-05:00","usuario":"cmendoza","accion":"crear","detalle":"Pruebas y Calidad de Software"}
+{"fecha":"2026-11-27T16:47:58-05:00","usuario":"cmendoza","accion":"editar","detalle":"Pruebas y Calidad de Software (estado: borrador → revision)"}
+{"fecha":"2026-11-27T16:48:34-05:00","usuario":"cmendoza","accion":"logout"}
+{"fecha":"2026-11-27T16:48:35-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-27T16:49:29-05:00","usuario":"coordinador","accion":"devolver","detalle":"Pruebas y Calidad de Software"}
+{"fecha":"2026-11-27T16:51:09-05:00","usuario":"coordinador","accion":"logout"}
+{"fecha":"2026-11-27T16:51:09-05:00","usuario":"cmendoza","accion":"login"}
+{"fecha":"2026-11-27T16:51:23-05:00","usuario":"cmendoza","accion":"editar","detalle":"Pruebas y Calidad de Software (estado: borrador → revision)"}
+{"fecha":"2026-11-27T16:51:39-05:00","usuario":"cmendoza","accion":"logout"}
+{"fecha":"2026-11-27T16:51:39-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-27T16:52:26-05:00","usuario":"coordinador","accion":"aprobar","detalle":"Pruebas y Calidad de Software"}
+{"fecha":"2026-11-27T16:52:50-05:00","usuario":"coordinador","accion":"logout"}
+{"fecha":"2026-11-27T16:52:50-05:00","usuario":"cmendoza","accion":"login"}
+{"fecha":"2026-11-27T16:53:04-05:00","usuario":"cmendoza","accion":"publicar","detalle":"Pruebas y Calidad de Software"}
+{"fecha":"2026-11-27T16:53:32-05:00","usuario":"cmendoza","accion":"logout"}
+{"fecha":"2026-11-27T16:53:32-05:00","usuario":"superadmin","accion":"login"}
+{"fecha":"2026-11-27T17:01:13-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-27T17:04:40-05:00","usuario":"coordinador","accion":"logout"}
+{"fecha":"2026-11-27T17:04:48-05:00","usuario":"lgomez","accion":"login"}

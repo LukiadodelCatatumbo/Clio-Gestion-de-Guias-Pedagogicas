@@ -1,7 +1,7 @@
 {
   "name": "sena-pedagogica-frontend",
   "version": "2.0.0",
-  "description": "Gestión de Páginas Pedagógicas SENA — estándar Olympo UI (MIV 2024 / Res. 1825)",
+  "description": "Piloto Clio — Gestión de Páginas Pedagógicas SENA (estándar UI institucional, MIV 2024 / Res. 1825)",
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "scripts": {

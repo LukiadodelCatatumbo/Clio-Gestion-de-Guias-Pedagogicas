@@ -8,19 +8,21 @@
 
 export const appConfig = {
   // Nombre del sistema (máximo 25 caracteres para evitar saltos en header)
-  name: "Páginas Pedagógicas",
-  shortName: "SENA",
-  tagline: "Guías de aprendizaje",
+  name: "Clio",
+  shortName: "Clio",
+  // Lema provisional del piloto: reemplazar cuando se defina el definitivo.
+  tagline: "Lema por definir",
   version: "2.0.0",
   normative: "Resolución 1825 de 2024 (SENA MIV)",
-  fullName: "Gestión de Páginas Pedagógicas",
+  fullName: "Clio · Gestión de Páginas Pedagógicas",
   entity: "Servicio Nacional de Aprendizaje · SENA",
 
-  // Rutas y marcas
+  // Rutas y marcas. Los valores marcados como PLACEHOLDER usan arte
+  // provisional de Clio; sustituir por el logo definitivo cuando exista.
   brand: {
-    logoBlack: "/img/logo-black.png",
+    logoBlack: "/img/logo-clio-mark.svg",
     logoSena: "/img/LogoSena.png",
-    logoWhite: "/img/logo-white.png",
+    logoWhite: "/img/logo-clio-mark.svg",
     logoGreen: "/img/Logo-sena-green.png",
     favicon: "/favicon.ico",
     loginBackground: "/img/sena-fondo-login.jpg",
@@ -41,7 +43,6 @@ export const appConfig = {
     login: "/login",
     nuevaGuia: "/guias/nueva",
     auditoria: "/auditoria",
-    notFound: "/404",
   },
 
   // Consulta del listado: límite aceptado por GET /api/paginas (backend

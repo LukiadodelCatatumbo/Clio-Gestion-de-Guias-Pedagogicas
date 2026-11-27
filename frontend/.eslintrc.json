@@ -22,7 +22,7 @@
         "paths": [
           {
             "name": "antd",
-            "message": "[AP-NXT-03] Prohibido importar antd en el ecosistema Olympo. Usa componentes de olympo-ui-template/."
+            "message": "[AP-NXT-03] Prohibido importar antd. Usa la capa de componentes del proyecto (components/)."
           },
           {
             "name": "@ant-design/icons",
@@ -38,19 +38,19 @@
           },
           {
             "name": "@mui/material",
-            "message": "[AP-NXT-03] Prohibido @mui/material. Usa tailwindcss v3.4 + olympo-ui-template/."
+            "message": "[AP-NXT-03] Prohibido @mui/material. Usa tailwindcss v3.4 + components/."
           },
           {
             "name": "@chakra-ui/react",
-            "message": "[AP-NXT-03] Prohibido @chakra-ui/react. Usa tailwindcss v3.4 + olympo-ui-template/."
+            "message": "[AP-NXT-03] Prohibido @chakra-ui/react. Usa tailwindcss v3.4 + components/."
           },
           {
             "name": "@headlessui/react",
-            "message": "[AP-NXT-03] @headlessui/react retirada. Usa AccessibleDialog de olympo-ui-template/."
+            "message": "[AP-NXT-03] @headlessui/react retirada. Usa AccessibleDialog de components/common/."
           },
           {
             "name": "react-modal",
-            "message": "[AP-NXT-03] react-modal retirada. Usa AccessibleDialog de olympo-ui-template/."
+            "message": "[AP-NXT-03] react-modal retirada. Usa AccessibleDialog de components/common/."
           },
           {
             "name": "bootstrap",
@@ -58,7 +58,7 @@
           },
           {
             "name": "react-bootstrap",
-            "message": "[AP-NXT-03] Prohibido react-bootstrap. Usa olympo-ui-template/."
+            "message": "[AP-NXT-03] Prohibido react-bootstrap. Usa la capa de componentes del proyecto."
           },
           {
             "name": "tailwindcss-animate",

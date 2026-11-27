@@ -16,7 +16,7 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   ESTILOS INSTITUCIONALES SENA MIV 2024 / ECOSISTEMA OLYMPO
+   ESTILOS INSTITUCIONALES SENA MIV 2024 — PILOTO CLIO
    ========================================================================== */
 
 :root {
@@ -89,7 +89,7 @@ body {
 }
 
 /* ==========================================================================
-   SCROLLBARS Y ANIMACIONES INSTITUCIONALES OLYMPO
+   SCROLLBARS Y ANIMACIONES INSTITUCIONALES
    ========================================================================== */
 .custom-scrollbar::-webkit-scrollbar {
   width: 5px;
@@ -162,7 +162,7 @@ body {
 }
 
 /* ==========================================================================
-   MODO DE ALTO CONTRASTE WCAG AAA CERTIFICADO (.high-contrast — PARIDAD OLYMPO)
+   MODO DE ALTO CONTRASTE WCAG AAA CERTIFICADO (.high-contrast)
    Preserva las superficies originales del tema activo (Light o Dark) y del
    Header/Hero institucional verde, reforzando bordes nítidos (#000000 en Light,
    #FFFFFF en Dark), pesos tipográficos, anillos de foco y tooltips de acción.
@@ -450,7 +450,7 @@ html.dark.high-contrast textarea:focus-visible {
 }
 
 /* ============================================================
-   SIDEBAR MOTION KIT (Olympo) — animaciones de la barra lateral
+   SIDEBAR MOTION KIT — animaciones de la barra lateral
    Verde SENA #39A900. Todo se desactiva con prefers-reduced-motion.
    ============================================================ */
 .nav-item {

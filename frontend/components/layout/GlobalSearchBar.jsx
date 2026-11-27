@@ -7,10 +7,6 @@ import {
   X,
   Zap,
   Package,
-  User,
-  Grid,
-  FileText,
-  Building2,
   Clock,
   Sparkles,
   ArrowUpRight,
@@ -20,6 +16,8 @@ import {
 } from "lucide-react";
 import { navigationConfig } from "@/src/config/navigation";
 
+// El piloto solo indexa módulos del aplicativo; ampliar SEARCH_CATEGORIES
+// únicamente si aparecen nuevos tipos de contenido.
 const SEARCH_CATEGORIES = {
   module: {
     id: "module",
@@ -29,42 +27,9 @@ const SEARCH_CATEGORIES = {
       "bg-emerald-50 text-[#007832] border-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800/70",
     Icon: Package,
   },
-  person: {
-    id: "person",
-    label: "Personas y Usuarios",
-    shortLabel: "Personas",
-    badgeClass:
-      "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/70 dark:text-sky-300 dark:border-sky-800/70",
-    Icon: User,
-  },
-  curriculum: {
-    id: "curriculum",
-    label: "Currículo Formativo",
-    shortLabel: "Currículo",
-    badgeClass:
-      "bg-cyan-50 text-cyan-800 border-cyan-200 dark:bg-cyan-950/70 dark:text-cyan-300 dark:border-cyan-800/70",
-    Icon: Grid,
-  },
-  academic: {
-    id: "academic",
-    label: "Académico y Fichas",
-    shortLabel: "Académico",
-    badgeClass:
-      "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-800/70",
-    Icon: FileText,
-  },
-  territory: {
-    id: "territory",
-    label: "Territorio y Centros",
-    shortLabel: "Territorio",
-    badgeClass:
-      "bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/70 dark:text-teal-300 dark:border-teal-800/70",
-    Icon: Building2,
-  },
 };
 
-const CATEGORY_ORDER = ["module", "person", "curriculum", "academic", "territory"];
-const FALLBACK_SUGGESTIONS = ["Centros", "ADSO", "Directorio", "Ficha"];
+const CATEGORY_ORDER = ["module"];
 
 function isEditableElement(target) {
   if (!target || typeof target.tagName !== "string") return false;
@@ -103,25 +68,16 @@ function HighlightText({ text = "", query = "" }) {
 }
 
 function normalizeSpotlightItem(item, idx) {
-  const rawCat = String(item.category || "module").toLowerCase();
-  let category = "module";
-  if (rawCat.includes("person") || rawCat.includes("usuario")) category = "person";
-  else if (rawCat.includes("curr")) category = "curriculum";
-  else if (rawCat.includes("acad") || rawCat.includes("ficha")) category = "academic";
-  else if (rawCat.includes("terri") || rawCat.includes("centro")) category = "territory";
-  else if (SEARCH_CATEGORIES[rawCat]) category = rawCat;
-
   return {
     id: item.id || `spot-${idx}`,
     title: item.title || "Elemento",
     subtitle:
       item.subtitle ||
       `Acceso directo institucional • ${item.href || "/dashboard"}`,
-    category,
-    originLabel: item.originLabel || SEARCH_CATEGORIES[category].shortLabel,
+    category: "module",
+    originLabel: item.originLabel || SEARCH_CATEGORIES.module.shortLabel,
     code: item.code || null,
     secondaryMeta: item.secondaryMeta || null,
-    initials: item.initials || null,
     href: item.href || "/dashboard",
   };
 }
@@ -144,7 +100,8 @@ export function GlobalSearchBar({
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
   const [activeIndex, setActiveIndex] = useState(0);
-  const [recentIds, setRecentIds] = useState(["mod-centers", "cur-adso", "mod-directory"]);
+  // El historial arranca vacío: solo registra selecciones reales del usuario.
+  const [recentIds, setRecentIds] = useState([]);
 
   const isOpen = externalOpen !== undefined ? Boolean(externalOpen || internalOpen) : internalOpen;
 
@@ -342,27 +299,15 @@ export function GlobalSearchBar({
           }`}
         >
           <div className="flex items-center gap-3 min-w-0 flex-1">
-            {item.category === "person" && item.initials ? (
-              <div
-                className={`w-8 h-8 rounded-lg flex items-center justify-center text-[0.6875rem] font-bold shrink-0 transition-colors duration-150 ${
-                  isActive
-                    ? "bg-[#39A900]/15 text-[#39A900] dark:bg-[#39A900]/25 dark:text-emerald-300 border border-[#39A900]/30"
-                    : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70"
-                }`}
-              >
-                {item.initials}
-              </div>
-            ) : (
-              <div
-                className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors duration-150 ${
-                  isActive
-                    ? "bg-[#39A900]/15 text-[#39A900] dark:bg-[#39A900]/25 dark:text-emerald-300 border border-[#39A900]/30"
-                    : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-slate-700/60"
-                }`}
-              >
-                <CatIcon className="w-4 h-4" strokeWidth={1.65} aria-hidden="true" />
-              </div>
-            )}
+            <div
+              className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors duration-150 ${
+                isActive
+                  ? "bg-[#39A900]/15 text-[#39A900] dark:bg-[#39A900]/25 dark:text-emerald-300 border border-[#39A900]/30"
+                  : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-slate-700/60"
+              }`}
+            >
+              <CatIcon className="w-4 h-4" strokeWidth={1.65} aria-hidden="true" />
+            </div>
 
             <div className="flex flex-col min-w-0 flex-1">
               <div className="flex items-center gap-1.5 min-w-0">
@@ -643,24 +588,8 @@ export function GlobalSearchBar({
                   Sin resultados para &ldquo;{query}&rdquo;
                 </p>
                 <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400 mt-0.5 max-w-xs">
-                  Prueba con una de estas sugerencias rápidas:
+                  Solo se indexan los módulos del aplicativo: panel de guías, nueva guía y auditoría.
                 </p>
-                <div className="flex flex-wrap items-center justify-center gap-1.5 mt-3">
-                  {FALLBACK_SUGGESTIONS.map((suggestion) => (
-                    <button
-                      key={suggestion}
-                      type="button"
-                      onClick={() => {
-                        setQuery(suggestion);
-                        setActiveIndex(0);
-                        inputRef.current?.focus();
-                      }}
-                      className="px-2 py-0.5 rounded-md text-[0.6875rem] font-medium bg-slate-100 hover:bg-[#39A900]/10 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-[#39A900] border border-slate-200/80 dark:border-slate-700 transition-colors cursor-pointer"
-                    >
-                      {suggestion}
-                    </button>
-                  ))}
-                </div>
                 <button
                   type="button"
                   onClick={handleClearSearch}

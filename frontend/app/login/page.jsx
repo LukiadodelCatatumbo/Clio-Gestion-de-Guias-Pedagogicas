@@ -47,8 +47,7 @@ export default function LoginPage() {
     <div
       className="min-h-screen flex items-center justify-center p-4 bg-[#2d8500]"
       style={{
-        backgroundImage:
-          "linear-gradient(135deg, rgba(45, 133, 0, 0.86), rgba(30, 33, 38, 0.93) 70%), url('/img/sena-fondo-login.jpg')",
+        backgroundImage: `linear-gradient(135deg, rgba(45, 133, 0, 0.86), rgba(30, 33, 38, 0.93) 70%), url('${appConfig.brand.loginBackground}')`,
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",

@@ -1,4 +1,4 @@
-# Recap / Prompt de continuación — Gestión de Páginas Pedagógicas SENA
+# Recap / Prompt de continuación — Piloto Clio (Gestión de Páginas Pedagógicas SENA)
 
 > Pega este documento tal cual en un chat nuevo para continuar el trabajo.
 
@@ -7,12 +7,20 @@
 App web full-stack para gestionar **páginas pedagógicas (guías de aprendizaje)** del SENA,
 construida con **Golang** (backend: stdlib + `golang.org/x/crypto` para bcrypt — única
 dependencia externa) y **Next.js 15 (App Router) + React 19 + Tailwind v3.4** (frontend)
-bajo el **estándar institucional SENA Olympo UI v4.4** (MIV 2024 / Res. 1825 de 2024,
+bajo el **estándar UI institucional SENA v4.4** (MIV 2024 / Res. 1825 de 2024,
 en `~/Descargas/sena-miv-2024-main/`): tokens W3C DTCG, claro/oscuro/alto contraste AAA,
-componentes canónicos de `olympo-ui-template` y gate `check-ap-compliance` con veredicto
+componentes canónicos de la plantilla institucional y gate `check-ap-compliance` con veredicto
 **100/100 APPROVED**. El build de producción del frontend es un **export estático**
 (`output: "export"`, `trailingSlash: true`) que se **incrusta en el binario Go** con
 `go:embed` (un solo binario sirve API + UI; ver "Orden de build").
+
+**Marca del aplicativo: Clio** (2026-11-27, piloto para el producto final). La marca vive
+exclusivamente en `frontend/src/config/app.config.js`: `name/shortName` = "Clio", lema
+placeholder "Lema por definir" (pendiente de definición) y logos provisionales
+(`public/img/logo-clio-mark.svg` para la máscara del header y `logo-clio.svg` como base del
+`favicon.ico`). Sustituir por el arte final cuando exista: editar solo appConfig y reemplazar
+los SVG. La identidad institucional SENA se conserva intacta (logos SENA, entidad,
+verde #39A900, MIV 2024 / Res. 1825).
 
 **Política del equipo: NO usar npm, usar pnpm** (por seguridad). `packageManager: "pnpm@11.25.0"`
 fijado en `frontend/package.json` y aprobación de builds en `frontend/pnpm-workspace.yaml`
@@ -62,7 +70,7 @@ sena-pedagogica/
 │   ├── go.mod/go.sum                 # go 1.26 + golang.org/x/crypto (única dependencia)
 │   ├── web/dist/                     # export estático de Next.js (pnpm build:embed; NO editar a mano)
 │   └── data/                         # paginas.json, usuarios.json (bcrypt), auditoria.jsonl
-├── frontend/                          # Next.js 15 App Router (estándar Olympo UI)
+├── frontend/                          # Next.js 15 App Router (estándar UI institucional)
 │   ├── app/                           # /login, /dashboard, /guias/{nueva,detalle,editar},
 │   │                                  # /auditoria + layout (anti-FOUC + providers
 │   │                                  # Confirm/Toast/Auth) + loading/error/not-found
@@ -244,13 +252,49 @@ matrizPermisos = {
   (`body:has(.visor-guia)` + portada con `print-color-adjust: exact`). Los datos vienen
   de la lista (GuiaVista ya incluye momentos): sin fetch extra ni cambios de backend.
 - Textos de usuario en "guías" (botón "＋ Nueva guía", toasts, contadores, paginación);
-  el nombre del producto ("Gestión de Páginas Pedagógicas") se mantiene en el encabezado.
+  desde el rebranding de 2026-11-27 el encabezado muestra la marca **Clio** con lema
+  placeholder ("Lema por definir") junto al logo SENA institucional — todo desde
+  `appConfig` (ver "Contexto del proyecto").
 - **Fondo fotográfico del SENA también en el dashboard** (`.app` con la misma foto +
   velo verde denso `rgba(45,133,0,.86)→rgba(30,33,38,.93)`, `background-attachment: fixed`);
   chip activo en verde SENA, textos secundarios (footer, cargando, paginación) en blanco
   translúcido para contraste sobre el fondo oscuro.
 
 ## Estado de pruebas (todo verificado)
+
+- **REBRANDING "CLIO" + PASADA DE CALIDAD POST-LIMPIEZA (2026-11-27)**: el piloto pasó de
+  marca neutralizada a **Clio** (detalles de marca en "Contexto del proyecto") y se
+  depuró la plantilla. Cambios:
+  - **Marca**: header (wordmark "Clio" + lema placeholder + monograma provisional),
+    título de pestaña (`app/layout.jsx` vía appConfig), badge de `not-found.jsx`, fondo
+    del login y favicon — todo desde `app.config.js` (sin strings sueltos); fuera los
+    fallbacks "OLIMPO" y el lema "Descubre tu grandeza." de `Header.jsx`; eliminado el
+    laurel (`logo-black.png`/`logo-white.png`); `routes.notFound` muerta fuera de appConfig.
+  - **Limpieza (−32 archivos sin uso)**: 10 wrappers de gráficas + sus impls
+    `charts/nivo/` con dependencias @nivo NO instaladas (quedan DonutChart/RankingBarChart
+    con BarImpl/PieImpl y la capa compartida ChartFrame/ChartDataTable/ChartZoom/chartTokens),
+    `KpiGrid`/`KpiTile`/barrel `charts/index.js`, `BulkUploadWizard`/`DropZone`/
+    `FormComponent`/`StatusBadge`/`ToggleSwitch` y hooks `use-mobile`/`useUndoableAction`.
+  - **Buscador global (Ctrl+K)** reducido a la categoría real "module": sin categorías
+    fantasma (person/curriculum/academic/territory), sin `FALLBACK_SUGGESTIONS`
+    ("Centros/ADSO/Directorio/Ficha") ni recientes falsos (`mod-centers`...).
+  - **"Olympo" neutralizado** además en `.eslintrc.json` (mensajes), `globals.css`
+    (banners), `package.json` (description), `pnpm-workspace.yaml`, README y este RECAP
+    (queda solo la ruta del comando gate externo, herramienta de terceros).
+  - **Verificación**: gate `check-ap-compliance` **100/100 APPROVED** (32/32 detectores,
+    62 archivos, 6 rutas runtime); vitest **35/35**; `go vet` y `go test ./...` OK;
+    lint limpio; `pnpm build` + `pnpm build:embed` regenerados (dist sin "OLIMPO").
+  - **Pruebas GUI black-box (3 roles, 9 puntos PASS)**: login válido/inválido, dashboard
+    (KPIs/donut/barras/tabla), ciclo completo borrador→revisión→(rechazo con comentario
+    visible al instructor)→aprobada→publicada sobre la guía de prueba "Pruebas y Calidad
+    de Software" (cmendoza, etiquetas #pruebas-calidad #clio-piloto, quedó **Publicada**),
+    auditoría con el flujo completo + filtro por acción, validación de tema vacío, modo
+    oscuro, matriz de permisos por rol. Capturas en `gui-test-screenshots/`.
+  - **Hallazgos menores (sin bloqueo)**: advertencia dev de key duplicada `/dashboard`
+    en el breadcrumb (`components/common/PageHeading.jsx:60` usa `crumb.href` como key;
+    preexistente, solo consola dev — corregir con key compuesta `index+href` si se quiere);
+    las etiquetas se separan por coma (con espacios la UI las agrupa en un solo badge).
+  - **PENDIENTE**: commit del working tree (rebrand + limpieza) y arte final de logo/lema.
 
 - **PASADA DE CALIDAD DE LA AUDITORÍA (2026-11-27): 47/47 pruebas en vivo PASS + fase
   estática**, contra el binario compilado con `-race` y datos en /tmp (script
@@ -470,7 +514,7 @@ dependencias nuevas; comentario de devolución dentro del visor, fuera del papel
 ## Notas de entorno
 
 - pnpm 11.25.0, Node v24, Go 1.26; **go.sum existe desde ahora** (golang.org/x/crypto v0.59.0).
-- Next dev sirve en :3099 (puerto del estándar Olympo); `.env.development` fija
+- Next dev sirve en :3099 (puerto del estándar UI); `.env.development` fija
   `NEXT_PUBLIC_API_BASE_URL=http://localhost:8080` y el backend arranca con
   `-cors http://localhost:3099` para ese origen. En producción (export embebido)
   la API es del mismo origen y no hay CORS.
@@ -480,7 +524,7 @@ dependencias nuevas; comentario de devolución dentro del visor, fuera del papel
 - `web.go` resuelve `<ruta>/index.html` del export estático (fs.ValidPath rechaza la
   barra final) y aplica cache eterna a `_next/static/` además de `assets/`.
 - ESLint: `next lint` con `.eslintrc.json` del estándar (0 errores/advertencias).
-- Gate Olympo verificado: `check-ap-compliance` 100/100 APPROVED (32/32 detectores
+- Gate del estándar UI verificado: `check-ap-compliance` 100/100 APPROVED (32/32 detectores
   estáticos, 0 fallos runtime en 6 rutas) tras limpiar `out/` (el validador escanea
   el árbol: no dejar artefactos de build en el proyecto).
 - La suite vitest (34 tests) vive en `frontend/tests/` con mocks de `next/navigation`

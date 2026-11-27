@@ -217,5 +217,39 @@
     "inhabilitada": false,
     "createdAt": "2026-11-27T11:07:37-05:00",
     "updatedAt": "2026-11-27T13:10:46-05:00"
+  },
+  {
+    "id": "pg-4693654408f6b44a318d1cac94fdf1d9",
+    "titulo": "Pruebas y Calidad de Software",
+    "descripcion": "Guía creada por la batería de pruebas de calidad del piloto Clio (27/11/2026). Verifica el ciclo completo borrador → revisión → aprobada → publicada.",
+    "programa": "Análisis y Desarrollo de Software (ADSO)",
+    "contenido": "",
+    "autor": "cmendoza",
+    "estado": "publicada",
+    "etiquetas": [
+      "#pruebas-calidad #clio-piloto"
+    ],
+    "momentos": [
+      {
+        "nombre": "Reflexión inicial",
+        "contenido": "Prueba de calidad: actividad de saberes previos sobre técnicas de verificación y depuración. Pregunta problematizadora: ¿cómo demostramos que el software funciona?"
+      },
+      {
+        "nombre": "Contextualización",
+        "contenido": "Prueba de calidad: contextualización del proceso de pruebas (unitarias, integración, aceptación) con ejemplos del sector."
+      },
+      {
+        "nombre": "Apropiación del conocimiento",
+        "contenido": "Prueba de calidad: taller guiado de diseño de casos de prueba y tabla de decisiones."
+      },
+      {
+        "nombre": "Transferencia del conocimiento",
+        "contenido": "Prueba de calidad: proyecto corto donde el aprendiz documenta y ejecuta su plan de pruebas."
+      }
+    ],
+    "comentario": "",
+    "inhabilitada": false,
+    "createdAt": "2026-11-27T16:46:43-05:00",
+    "updatedAt": "2026-11-27T16:53:04-05:00"
   }
 ]

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FileQuestion, ArrowLeft } from "lucide-react";
+import { appConfig } from "@/src/config/app.config";
 
 export default function NotFound() {
   return (
@@ -7,7 +8,7 @@ export default function NotFound() {
       <header className="h-20 w-full bg-gradient-to-r from-[#39A900] to-[#65A30D] text-white flex items-center px-6">
         <div className="flex items-center gap-2">
           <div className="h-10 px-3 rounded-xl bg-white text-[#39A900] flex items-center justify-center font-black tracking-wider text-base">
-            SENA
+            {appConfig.shortName}
           </div>
         </div>
       </header>

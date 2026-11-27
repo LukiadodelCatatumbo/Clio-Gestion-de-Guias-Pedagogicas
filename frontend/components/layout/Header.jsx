@@ -128,7 +128,7 @@ export function Header({ onToggleSidebar, isSearchOpen, onOpenSearch, onCloseSea
 
   return (
     <header className="sticky top-0 z-40 h-20 w-full flex items-center justify-between px-2 sm:px-3 lg:px-4 bg-gradient-to-r from-[#39A900] to-lime-600 text-white shadow-md transition-shadow duration-300 motion-reduce:transition-none">
-      {/* Lado Izquierdo: disparador del menú lateral en la esquina + marca Olimpo + logo SENA */}
+      {/* Lado Izquierdo: disparador del menú lateral en la esquina + marca Clio + logo SENA */}
       <div className="flex items-center gap-2 sm:gap-4 shrink-0">
         <div className="flex items-center gap-2 sm:gap-3 lg:gap-4 shrink-0">
           <button
@@ -147,14 +147,14 @@ export function Header({ onToggleSidebar, isSearchOpen, onOpenSearch, onCloseSea
             <div className="rounded-xl bg-white ring-1 ring-white/40 p-1.5 shrink-0 shadow-sm flex items-center justify-center transition-transform duration-200 motion-reduce:transition-none group-hover:scale-105">
               <span
                 role="img"
-                aria-label={`Logo ${appConfig.shortName || "OLIMPO"}`}
+                aria-label={`Logo ${appConfig.shortName}`}
                 className="pointer-events-none block size-8 bg-[#39A900]"
                 style={{
-                  WebkitMaskImage: `url(${appConfig.brand?.logoBlack || "/img/logo-black.png"})`,
+                  WebkitMaskImage: `url(${appConfig.brand?.logoBlack || "/img/logo-clio-mark.svg"})`,
                   WebkitMaskRepeat: "no-repeat",
                   WebkitMaskPosition: "center",
                   WebkitMaskSize: "contain",
-                  maskImage: `url(${appConfig.brand?.logoBlack || "/img/logo-black.png"})`,
+                  maskImage: `url(${appConfig.brand?.logoBlack || "/img/logo-clio-mark.svg"})`,
                   maskRepeat: "no-repeat",
                   maskPosition: "center",
                   maskSize: "contain",
@@ -164,10 +164,10 @@ export function Header({ onToggleSidebar, isSearchOpen, onOpenSearch, onCloseSea
 
             <div className="hidden sm:block whitespace-nowrap">
               <span className="block text-xl font-extrabold tracking-tight text-white leading-tight">
-                {appConfig.shortName || "OLIMPO"}
+                {appConfig.shortName}
               </span>
               <span className="block text-[0.6875rem] font-bold text-white/90 leading-tight">
-                {appConfig.tagline || "Descubre tu grandeza."}
+                {appConfig.tagline}
               </span>
             </div>
           </Link>
@@ -190,7 +190,7 @@ export function Header({ onToggleSidebar, isSearchOpen, onOpenSearch, onCloseSea
         </Link>
       </div>
 
-      {/* Centro: Motor de Búsqueda Global Multicategoría Dinámica (Command Palette / Spotlight) */}
+      {/* Centro: Búsqueda Global de Módulos (Command Palette / Spotlight, Ctrl+K) */}
       <div className="flex-1 min-w-0 max-w-2xl mx-1.5 sm:mx-6 flex justify-center">
         <GlobalSearchBar
           isOpen={isSearchOpen}

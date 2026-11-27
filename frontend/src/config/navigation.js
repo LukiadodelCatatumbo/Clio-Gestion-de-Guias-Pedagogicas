@@ -3,7 +3,7 @@
  * CAPA DE ADAPTACIÓN: Estructura de Navegación y Catálogo Spotlight (Ctrl+K)
  * ============================================================================
  * Define aquí los módulos, submenús acordeón y elementos indexados en el
- * buscador global multicategoría del Header.
+ * buscador global (Ctrl+K) del Header.
  *
  * La navegación depende de la matriz de permisos del backend (GET /api/me):
  * AuthContext llama a setPermisos() antes de renderizar cualquier vista del
@@ -61,7 +61,7 @@ export const navigationConfig = {
     return grupos;
   },
 
-  // Elementos multicategoría indexados en la búsqueda global del Header (Ctrl+K)
+  // Elementos indexados en la búsqueda global del Header (Ctrl+K)
   spotlightItems: [
     {
       id: "mod-dashboard",

@@ -2,4 +2,5 @@ frontend/node_modules/
 frontend/.next/
 frontend/out/
 frontend/.eslintcache
+gui-test-screenshots/
 *.log

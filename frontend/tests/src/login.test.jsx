@@ -28,6 +28,21 @@ describe("Login", () => {
     expect(await screen.findByText(/usuario o contraseña incorrectos/)).toBeInTheDocument();
   });
 
+  it("muestra un mensaje accionable si el backend no responde", async () => {
+    renderPagina(LoginPage, { usuario: null, ruta: "/login" });
+    const usuario = await screen.findByLabelText(/^Usuario/);
+    // Fallo de red puro (backend caído): el fetch rechaza sin respuesta HTTP.
+    // Se instala tras montar la página para pisar el backend fake.
+    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new TypeError("Failed to fetch"))));
+    await userEvent.type(usuario, "coordinador");
+    await userEvent.type(screen.getByLabelText(/^Contraseña/), "sena2026");
+    await userEvent.click(screen.getByRole("button", { name: "Ingresar" }));
+    expect(
+      await screen.findByText(/No se pudo conectar con el servidor/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Verifica que el backend esté corriendo/)).toBeInTheDocument();
+  });
+
   it("alterna la visibilidad de la contraseña con el botón del ojo", async () => {
     renderPagina(LoginPage, { usuario: null, ruta: "/login" });
     const clave = await screen.findByLabelText(/^Contraseña/);

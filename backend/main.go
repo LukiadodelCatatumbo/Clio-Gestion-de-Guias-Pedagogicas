@@ -31,7 +31,7 @@ func main() {
 	dataPath := flag.String("data", "data/paginas.json", "ruta del archivo de datos JSON")
 	cuentasPath := flag.String("cuentas", "data/usuarios.json", "ruta del archivo de cuentas (claves con hash bcrypt)")
 	auditoriaPath := flag.String("auditoria", "data/auditoria.jsonl", "ruta del registro de auditoría (JSONL)")
-	origins := flag.String("cors", "http://localhost:5173", "orígenes CORS permitidos, separados por coma")
+	origins := flag.String("cors", "http://localhost:3099,http://127.0.0.1:3099", "orígenes CORS permitidos, separados por coma (por defecto, el loopback en el puerto de desarrollo del frontend: 3099)")
 	detrasProxy := flag.Bool("proxy", false, "el servidor corre detrás de un proxy de confianza que establece X-Forwarded-For (la limitación por IP usa esa cabecera)")
 	modoDemo := flag.Bool("demo", true, "activa cuentas y clave compartida de demostración; por defecto para este entorno; usa -demo=false en producción")
 	tlsCert := flag.String("tls-cert", "", "ruta del certificado PEM para HTTPS directo")

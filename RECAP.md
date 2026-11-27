@@ -92,8 +92,10 @@ cd frontend && pnpm install && pnpm run build:embed
 cd ../backend && go build -o /tmp/sena-api . && /tmp/sena-api   # API + UI en :8080
 ```
 
-Desarrollo: backend con `go run . -cors http://localhost:3099` y front con
-`pnpm dev` (puerto 3099 del estándar; `.env.development` fija la API en :8080).
+Desarrollo: backend con `go run .` (el CORS por defecto ya cubre el loopback en :3099)
+y front con `pnpm dev` (puerto 3099 del estándar; `.env.development` fija la API en :8080).
+Un fallo de red (backend caído) muestra en la UI un mensaje accionable en lugar del
+"Failed to fetch" del navegador.
 
 ## Seguridad implementada (prioridad 1, COMPLETA)
 
@@ -109,7 +111,8 @@ Desarrollo: backend con `go run . -cors http://localhost:3099` y front con
    instructor.
 2. **Sesiones con expiración**: TTL 8 h con **renovación deslizante** (cada petición
    autenticada extiende la vigencia), poda cada 10 min desde main, `expiraEn` en el login.
-3. **CORS por origen**: `-cors` (default `http://localhost:3099`, lista por coma); refleja
+3. **CORS por origen**: `-cors` (default `http://localhost:3099,http://127.0.0.1:3099` — loopback
+   en el puerto de desarrollo del front; lista por coma); refleja
    el Origin solo si está autorizado; sin Origin no hay cabeceras CORS;
    `Access-Control-Allow-Headers` incluye Authorization.
 4. **Rate limiting de login**: 10 intentos/min por IP + bloqueo de cuenta 15 min tras 5

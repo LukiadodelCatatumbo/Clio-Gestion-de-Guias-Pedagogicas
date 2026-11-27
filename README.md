@@ -67,11 +67,11 @@ sena-pedagogica/
 
 ### Desarrollo (dos procesos)
 
-1. **Backend** (puerto 8080, con CORS para el puerto del front de desarrollo):
+1. **Backend** (puerto 8080; el CORS por defecto ya cubre el loopback en :3099):
 
    ```bash
    cd backend
-   go run . -cors http://localhost:3099
+   go run .
    ```
 
 2. **Frontend** (puerto 3099; `NEXT_PUBLIC_API_BASE_URL` apunta al 8080 vía `.env.development`):

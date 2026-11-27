@@ -14,11 +14,23 @@ const BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "";
 /**
  * Petición JSON con token Bearer opcional. Los errores 4xx/5xx se lanzan como
  * Error con `status`, usando el mensaje que el backend entrega en { error }.
+ * Un fallo de red (backend caído, CORS, DNS) se traduce a un mensaje accionable
+ * en lugar del críptico "Failed to fetch" del navegador.
  */
 export async function api(path, options = {}, token = null) {
   const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
   if (token) headers.Authorization = `Bearer ${token}`;
-  const res = await fetch(`${BASE}${path}`, { ...options, headers });
+  let res;
+  try {
+    res = await fetch(`${BASE}${path}`, { ...options, headers });
+  } catch {
+    const destino = BASE || "el mismo origen";
+    const error = new Error(
+      `No se pudo conectar con el servidor (${destino}). Verifica que el backend esté corriendo.`,
+    );
+    error.network = true;
+    throw error;
+  }
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     const err = new Error(body.error || `Error ${res.status}`);

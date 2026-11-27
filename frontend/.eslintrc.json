@@ -1,0 +1,89 @@
+{
+  "extends": "next/core-web-vitals",
+  "rules": {
+    "no-restricted-globals": [
+      "error",
+      {
+        "name": "alert",
+        "message": "[AP-ZIDX-03] Prohibido window.alert / alert(). Usa useToast() en capa z-[90]."
+      },
+      {
+        "name": "confirm",
+        "message": "[AP-ZIDX-03] Prohibido window.confirm / confirm(). Usa useConfirm() ADR-0001 en capa z-[80]."
+      },
+      {
+        "name": "prompt",
+        "message": "[AP-ZIDX-03] Prohibido window.prompt / prompt(). Usa AccessibleDialog o FormComponent en capa z-[70]."
+      }
+    ],
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "antd",
+            "message": "[AP-NXT-03] Prohibido importar antd en el ecosistema Olympo. Usa componentes de olympo-ui-template/."
+          },
+          {
+            "name": "@ant-design/icons",
+            "message": "[AP-SLOP-06] Prohibido importar @ant-design/icons. Usa lucide-react."
+          },
+          {
+            "name": "sweetalert2",
+            "message": "[AP-ZIDX-03] sweetalert2 retirada. Usa useConfirm() (z-[80]) y useToast() (z-[90])."
+          },
+          {
+            "name": "@tailwindcss/postcss",
+            "message": "[AP-NXT-03] Prohibido Tailwind v4 (@tailwindcss/postcss). Usa tailwindcss v3.4 + postcss."
+          },
+          {
+            "name": "@mui/material",
+            "message": "[AP-NXT-03] Prohibido @mui/material. Usa tailwindcss v3.4 + olympo-ui-template/."
+          },
+          {
+            "name": "@chakra-ui/react",
+            "message": "[AP-NXT-03] Prohibido @chakra-ui/react. Usa tailwindcss v3.4 + olympo-ui-template/."
+          },
+          {
+            "name": "@headlessui/react",
+            "message": "[AP-NXT-03] @headlessui/react retirada. Usa AccessibleDialog de olympo-ui-template/."
+          },
+          {
+            "name": "react-modal",
+            "message": "[AP-NXT-03] react-modal retirada. Usa AccessibleDialog de olympo-ui-template/."
+          },
+          {
+            "name": "bootstrap",
+            "message": "[AP-NXT-03] Prohibido bootstrap. Usa tailwindcss v3.4."
+          },
+          {
+            "name": "react-bootstrap",
+            "message": "[AP-NXT-03] Prohibido react-bootstrap. Usa olympo-ui-template/."
+          },
+          {
+            "name": "tailwindcss-animate",
+            "message": "[AP-NXT-03] tailwindcss-animate retirada. Usa transition-colors / transition-transform."
+          },
+          {
+            "name": "framer-motion",
+            "message": "[AP-NXT-03] Prohibido framer-motion. Usa transiciones CSS acotadas (150ms-200ms)."
+          },
+          {
+            "name": "axios",
+            "message": "[AP-NXT-03] Prohibido axios en módulos nuevos. Usa fetch() nativo o @apollo/client."
+          },
+          {
+            "name": "phosphor-react",
+            "message": "[AP-SLOP-06] phosphor-react retirada. Usa únicamente lucide-react."
+          }
+        ],
+        "patterns": [
+          {
+            "group": ["@heroicons/*", "@mui/icons-material*", "@fortawesome/*"],
+            "message": "[AP-SLOP-06] Usa únicamente lucide-react para mantener consistencia iconográfica."
+          }
+        ]
+      }
+    ]
+  }
+}

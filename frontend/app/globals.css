@@ -1,0 +1,643 @@
+/* ==========================================================================
+   TIPOGRAFÍA INSTITUCIONAL AUTOHOSPEDADA
+   Nota Tailwind v4: si el proyecto consumidor usa `@import "tailwindcss";`,
+   añadir inmediatamente debajo: `@custom-variant dark (&:where(.dark, .dark *));`
+   ========================================================================== */
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   ESTILOS INSTITUCIONALES SENA MIV 2024 / ECOSISTEMA OLYMPO
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+  --font-inter: 'Inter';
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-input: #f9fafb;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --border-subtle: #e2e8f0;
+  --border-input: #e5e7eb;
+  --brand-primary: #39a900;
+  --brand-accessible: #2d8600;
+  --primary: #39a900;
+  --primary-hover: #2d8500;
+  --grad-from: #39a900;
+  --grad-to: #65a30d;
+  --focus-ring: rgba(57, 169, 0, 0.15);
+  --focus-border: #39a900;
+}
+
+html {
+  /* "Tamaño de Tipografía": la barra de accesibilidad escribe html.style.fontSize + data-font-size; todo debe ser rem */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  font-family: Inter, "Work Sans", ui-sans-serif, system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html[data-font-size="14px"] { font-size: 14px; }
+html[data-font-size="16px"] { font-size: 16px; }
+html[data-font-size="18px"] { font-size: 18px; }
+html[data-font-size="20px"] { font-size: 20px; }
+
+body {
+  font-size: 1rem; /* hereda el tamaño raíz de html; prohibido fijar px en body */
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+/* ==========================================================================
+   MODO OSCURO NEUTRO SLATE (CERO FUGAS AZULES #00304D)
+   ========================================================================== */
+.dark {
+  color-scheme: dark;
+  --bg-canvas: #020617;
+  --bg-surface: #0f172a;
+  --bg-input: #1a2332;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border-subtle: #1e293b;
+  --border-input: #374151;
+  --primary: #39a900;
+  --primary-hover: #2d8500;
+  --grad-from: #39a900;
+  --grad-to: #65a30d;
+  --focus-ring: rgba(57, 169, 0, 0.25);
+  --focus-border: #39a900;
+}
+
+.dark body {
+  background-color: #020617;
+  color: #f8fafc;
+}
+
+/* ==========================================================================
+   SCROLLBARS Y ANIMACIONES INSTITUCIONALES OLYMPO
+   ========================================================================== */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.22);
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.38);
+}
+
+.scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes slideInLeft {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.animate-slide-left {
+  animation: slideInLeft 0.3s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.25s ease-out forwards;
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.2s ease-out forwards;
+}
+
+/* ==========================================================================
+   MODO DE ALTO CONTRASTE WCAG AAA CERTIFICADO (.high-contrast — PARIDAD OLYMPO)
+   Preserva las superficies originales del tema activo (Light o Dark) y del
+   Header/Hero institucional verde, reforzando bordes nítidos (#000000 en Light,
+   #FFFFFF en Dark), pesos tipográficos, anillos de foco y tooltips de acción.
+   ========================================================================== */
+
+#high-contrast-action-tooltip {
+  position: fixed;
+  z-index: 90;
+  display: none;
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border: 1.5px solid #ffffff !important;
+  border-radius: 6px !important;
+  padding: 0.3125rem 0.75rem !important;
+  font-family: var(--font-inter, sans-serif) !important;
+  font-size: 0.75rem !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.2) !important;
+  pointer-events: none !important;
+  white-space: nowrap !important;
+}
+
+/* 1. Modo Claro + Alto Contraste: bordes negros nítidos y textos reforzados */
+html.high-contrast:not(.dark) div[class*="border"],
+html.high-contrast:not(.dark) table,
+html.high-contrast:not(.dark) th,
+html.high-contrast:not(.dark) td,
+html.high-contrast:not(.dark) aside,
+html.high-contrast:not(.dark) [role="dialog"],
+html.high-contrast:not(.dark) .border,
+html.high-contrast:not(.dark) .border-2,
+html.high-contrast:not(.dark) .border-t,
+html.high-contrast:not(.dark) .border-b,
+html.high-contrast:not(.dark) .border-l,
+html.high-contrast:not(.dark) .border-r,
+html.high-contrast:not(.dark) [class*="rounded-2xl"],
+html.high-contrast:not(.dark) [class*="rounded-xl"] {
+  border-color: #000000 !important;
+}
+
+/* En el Header verde institucional, los controles internos usan borde blanco para contrastar sobre #39A900 */
+html.high-contrast:not(.dark) header button[class],
+html.high-contrast:not(.dark) header a[class],
+html.high-contrast:not(.dark) header div[class*="rounded-full"] {
+  border-color: #ffffff !important;
+}
+
+html.high-contrast:not(.dark) h1:not([class*="text-white"]),
+html.high-contrast:not(.dark) h2:not([class*="text-white"]),
+html.high-contrast:not(.dark) h3:not([class*="text-white"]),
+html.high-contrast:not(.dark) h4:not([class*="text-white"]),
+html.high-contrast:not(.dark) h5:not([class*="text-white"]),
+html.high-contrast:not(.dark) h6:not([class*="text-white"]) {
+  color: #000000 !important;
+  font-weight: 800 !important;
+}
+
+html.high-contrast:not(.dark) p[class*="text-slate-"]:not([class*="text-white"]),
+html.high-contrast:not(.dark) span[class*="text-slate-"]:not([class*="text-white"]):not([class*="text-emerald-"]),
+html.high-contrast:not(.dark) label {
+  color: #111827 !important;
+  font-weight: 600 !important;
+}
+
+html.high-contrast:not(.dark) input:not(header input),
+html.high-contrast:not(.dark) select,
+html.high-contrast:not(.dark) textarea {
+  border: 2px solid #000000 !important;
+  color: #000000 !important;
+  font-weight: 600 !important;
+}
+
+html.high-contrast:not(.dark) button:not(header button),
+html.high-contrast:not(.dark) [role="button"]:not(header [role="button"]) {
+  border: 2px solid #000000 !important;
+  font-weight: 700 !important;
+}
+
+html.high-contrast:not(.dark) header button[class] {
+  border: 2px solid #ffffff !important;
+  font-weight: 700 !important;
+}
+
+html.high-contrast:not(.dark) button:focus-visible,
+html.high-contrast:not(.dark) a:focus-visible,
+html.high-contrast:not(.dark) input:focus-visible,
+html.high-contrast:not(.dark) select:focus-visible,
+html.high-contrast:not(.dark) textarea:focus-visible {
+  outline: 3px solid #000000 !important;
+  outline-offset: 2px !important;
+}
+
+/* 2. Modo Oscuro + Alto Contraste: bordes blancos nítidos y foco amarillo AAA */
+html.dark.high-contrast div[class*="border"],
+html.dark.high-contrast table,
+html.dark.high-contrast th,
+html.dark.high-contrast td,
+html.dark.high-contrast aside,
+html.dark.high-contrast [role="dialog"],
+html.dark.high-contrast .border,
+html.dark.high-contrast .border-2,
+html.dark.high-contrast .border-t,
+html.dark.high-contrast .border-b,
+html.dark.high-contrast .border-l,
+html.dark.high-contrast .border-r,
+html.dark.high-contrast [class*="rounded-2xl"],
+html.dark.high-contrast [class*="rounded-xl"] {
+  border-color: #ffffff !important;
+}
+
+html.dark.high-contrast p[class*="text-slate-"],
+html.dark.high-contrast span[class*="text-slate-"],
+html.dark.high-contrast label {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+html.dark.high-contrast input,
+html.dark.high-contrast select,
+html.dark.high-contrast textarea {
+  border: 2px solid #ffffff !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+html.dark.high-contrast button,
+html.dark.high-contrast [role="button"] {
+  border: 2px solid #ffffff !important;
+  font-weight: 700 !important;
+}
+
+html.dark.high-contrast button:focus-visible,
+html.dark.high-contrast a:focus-visible,
+html.dark.high-contrast input:focus-visible,
+html.dark.high-contrast select:focus-visible,
+html.dark.high-contrast textarea:focus-visible {
+  outline: 3px solid #ffee00 !important;
+  outline-offset: 2px !important;
+}
+
+/* ==========================================================================
+   CLASES UTILITARIAS DE BOTÓN INSTITUCIONALES (VERDE SENA #39A900 UNIFICADO)
+   ========================================================================== */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.8125rem;
+  padding: 0.5rem 1.5rem;
+  border-radius: 8px;
+  background-color: #39a900;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition-property: color, background-color, border-color, transform, box-shadow;
+  transition-duration: 180ms;
+  cursor: pointer;
+}
+.btn-primary:hover {
+  background-color: #2d8500;
+}
+.btn-primary:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #39a900;
+}
+.btn-primary:active {
+  transform: scale(0.98);
+}
+.btn-primary:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.8125rem;
+  padding: 0.5rem 1.5rem;
+  border-radius: 8px;
+  background-color: #f9fafb;
+  border: 1px solid #e5e7eb;
+  color: #334155;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition-property: color, background-color, border-color, transform;
+  transition-duration: 180ms;
+  cursor: pointer;
+}
+.btn-secondary:hover {
+  background-color: #f1f5f9;
+}
+.dark .btn-secondary {
+  background-color: #1a2332;
+  border-color: #374151;
+  color: #e2e8f0;
+}
+.dark .btn-secondary:hover {
+  background-color: #1e293b;
+}
+
+/* ==========================================================================
+   REACT-SELECT COMPATIBLE CON LIGHT / DARK / HIGH-CONTRAST (.sena-select__*)
+   ========================================================================== */
+.sena-select__control {
+  min-height: 2.8125rem !important;
+  border-radius: 8px !important;
+  background-color: #f9fafb !important;
+  border-color: #e5e7eb !important;
+  box-shadow: none !important;
+  font-size: 0.875rem !important;
+}
+.dark .sena-select__control {
+  background-color: #1a2332 !important;
+  border-color: #374151 !important;
+  color: #f8fafc !important;
+}
+.high-contrast:not(.dark) .sena-select__control {
+  border: 2px solid #000000 !important;
+  color: #000000 !important;
+}
+.dark.high-contrast .sena-select__control {
+  background-color: #000000 !important;
+  border: 2px solid #ffffff !important;
+  color: #ffffff !important;
+}
+.sena-select__control--is-focused {
+  border-color: #39a900 !important;
+  box-shadow: 0 0 0 2px rgba(57, 169, 0, 0.35) !important;
+}
+.sena-select__menu {
+  background-color: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1) !important;
+  overflow: hidden !important;
+}
+.dark .sena-select__menu {
+  background-color: #0f172a !important;
+  border: 1px solid #1e293b !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5) !important;
+}
+.high-contrast:not(.dark) .sena-select__menu {
+  border: 2px solid #000000 !important;
+}
+.dark.high-contrast .sena-select__menu {
+  background-color: #000000 !important;
+  border: 2px solid #ffffff !important;
+}
+.sena-select__option {
+  font-size: 0.875rem !important;
+  cursor: pointer !important;
+  padding: 0.5rem 0.75rem !important;
+}
+.dark .sena-select__option {
+  color: #e2e8f0 !important;
+}
+.sena-select__option--is-focused {
+  background-color: #f1f5f9 !important;
+}
+.dark .sena-select__option--is-focused {
+  background-color: #1e293b !important;
+}
+.high-contrast .sena-select__option--is-focused {
+  background-color: #ffee00 !important;
+  color: #000000 !important;
+}
+.sena-select__option--is-selected {
+  background-color: #39a900 !important;
+  color: #ffffff !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   SIDEBAR MOTION KIT (Olympo) — animaciones de la barra lateral
+   Verde SENA #39A900. Todo se desactiva con prefers-reduced-motion.
+   ============================================================ */
+.nav-item {
+  position: relative;
+  transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease,
+    transform 150ms ease;
+}
+.nav-item:hover { transform: translateX(2px); }
+.nav-item:active { transform: scale(0.97); }
+.nav-item[data-active="true"]:hover { transform: none; }
+/* Indicador lateral que crece al seleccionar */
+.nav-item::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 50%;
+  width: 3px; height: 60%;
+  border-radius: 9999px;
+  background: #39A900;
+  transform: translateY(-50%) scaleY(0);
+  opacity: 0;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 150ms ease;
+}
+.nav-item:hover::before { transform: translateY(-50%) scaleY(0.5); opacity: 1; }
+.nav-item[data-active="true"]::before {
+  background: #fff;
+  left: 3px;
+  transform: translateY(-50%) scaleY(1);
+  opacity: 1;
+}
+/* Iconos: verde + pop al hover, rebote al quedar activo */
+.nav-icon { transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), color 200ms ease; }
+.nav-item:hover .nav-icon { transform: scale(1.18) rotate(-6deg); color: #39A900; }
+.nav-item[data-active="true"] .nav-icon { color: #fff; animation: navIconPop 360ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.nav-item[data-active="true"]:hover .nav-icon { color: #fff; }
+.nav-label { transition: transform 200ms ease, letter-spacing 200ms ease; }
+.nav-item:hover .nav-label { transform: translateX(2px); }
+/* Botones colapsados (48px): hover verde relleno + sombra elevada */
+.nav-item-collapsed:hover { background-color: #39A900; color: #fff; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(57,169,0,.30); }
+.nav-item-collapsed:hover .nav-icon { color: #fff; transform: scale(1.15); }
+/* Acordeón animado (grid 0fr -> 1fr) */
+.nav-collapsible { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 260ms ease, opacity 200ms ease; }
+.nav-collapsible[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
+.nav-collapsible > div { overflow: hidden; min-height: 0; }
+/* Hijos con entrada escalonada */
+.nav-collapsible[data-open="true"] .nav-child { animation: navChildIn 260ms ease both; animation-delay: calc(var(--i, 0) * 40ms); }
+/* Etiqueta de sección */
+.nav-section-label { animation: navFadeIn 300ms ease both; }
+/* Tooltip CSS para modo colapsado */
+.nav-tip { position: relative; }
+.nav-tip::after {
+  content: attr(data-tip);
+  position: absolute; left: calc(100% + 10px); top: 50%;
+  transform: translate(-4px, -50%);
+  padding: 0.25rem 0.5rem; border-radius: 8px;
+  font-size: 0.6875rem; font-weight: 700; white-space: nowrap;
+  background: #0f172a; color: #fff;
+  opacity: 0; pointer-events: none; z-index: 60;
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+.nav-tip:hover::after, .nav-tip:focus-visible::after { opacity: 1; transform: translate(0, -50%); }
+.nav-tip[aria-expanded="true"]::after { opacity: 0; }
+/* Popover y drawer */
+.nav-popover-item { transition: background-color 150ms ease, color 150ms ease, transform 150ms ease; }
+.nav-popover-item:hover { transform: translateX(3px); }
+@keyframes navIconPop { 0% { transform: scale(.7); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes navChildIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes navFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .nav-item, .nav-icon, .nav-label, .nav-popover-item, .nav-collapsible, .nav-tip::after { transition: none !important; animation: none !important; }
+  .nav-item:hover, .nav-popover-item:hover, .nav-item:hover .nav-icon, .nav-item:hover .nav-label { transform: none !important; }
+  .nav-child, .nav-section-label, .nav-item .nav-icon { animation: none !important; }
+}
+
+/* ==========================================================================
+   DOCUMENTO GFPI-F-135 (guía de aprendizaje): portada institucional verde,
+   secciones numeradas y momentos pedagógicos. Impresión con solo el documento.
+   ========================================================================== */
+.guia-doc {
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bg-surface);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.guia-portada {
+  background: var(--brand-primary);
+  color: #ffffff;
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.guia-entidad {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.9;
+}
+
+.guia-titulo {
+  font-size: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.guia-tema {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.guia-programa {
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.guia-seccion {
+  padding: 14px 22px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.guia-seccion h4 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--brand-accessible);
+}
+
+.dark .guia-seccion h4 { color: #4ade80; }
+
+.guia-dato {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 10px;
+  padding: 3px 0;
+  font-size: 13.5px;
+}
+
+.guia-dato span {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.guia-seccion p {
+  margin: 4px 0;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+}
+
+.guia-momento h5 {
+  margin: 12px 0 4px;
+  font-size: 13.5px;
+  color: var(--brand-accessible);
+}
+
+.dark .guia-momento h5 { color: #4ade80; }
+
+.guia-momento p {
+  margin: 0;
+  white-space: pre-wrap;
+  color: var(--text-secondary);
+}
+
+.guia-vacio {
+  font-style: italic;
+}
+
+@media print {
+  /* "Descargar PDF": deja en la hoja únicamente el documento GFPI-F-135. */
+  body * {
+    visibility: hidden !important;
+  }
+
+  .guia-doc,
+  .guia-doc * {
+    visibility: visible !important;
+  }
+
+  .guia-doc {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    border: 1px solid #d7dde3;
+    box-shadow: none;
+  }
+}

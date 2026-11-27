@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Download, Loader2, Pencil } from "lucide-react";
+import { ArrowLeft, CornerUpLeft, Download, Loader2, Pencil } from "lucide-react";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { PageHeading } from "@/components/common/PageHeading";
 import { ActionButton } from "@/components/common/ActionButton";
@@ -126,11 +126,11 @@ function VisorGuia() {
         switch (accion.id) {
           case "aprobar":
             await aprobarGuia(guia.id, sesion.token);
-            notificar("Guía aprobada ✓ — el instructor ya puede publicarla");
+            notificar("Guía aprobada: el instructor ya puede publicarla");
             break;
           case "publicar":
             await publicarGuia(guia.id, sesion.token);
-            notificar("Guía publicada ✓");
+            notificar("Guía publicada");
             break;
           case "eliminar":
             await eliminarGuia(guia.id, sesion.token);
@@ -141,7 +141,7 @@ function VisorGuia() {
           case "habilitar": {
             const verbo = guia.inhabilitada ? "habilitar" : "inhabilitar";
             await inhabilitarGuia(guia.id, !guia.inhabilitada, sesion.token);
-            notificar(`Guía ${verbo}da ✓`);
+            notificar(`Guía ${verbo}da`);
             break;
           }
           default:
@@ -250,7 +250,9 @@ function VisorGuia() {
           role="alert"
           className="mb-4 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 text-sm text-rose-700 dark:text-rose-300"
         >
-          <strong>↩ Devuelta por la coordinación:</strong> {guia.comentario}
+          <span className="inline-flex items-center gap-1.5 font-bold">
+            <CornerUpLeft className="size-4 shrink-0" aria-hidden="true" /> Devuelta por la coordinación:
+          </span>{" "}{guia.comentario}
         </div>
       )}
 

@@ -57,7 +57,8 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={{ toast: addToast, removeToast }}>
       {children}
-      <aside
+      <div
+        role="region"
         aria-live="polite"
         aria-label="Notificaciones"
         className="fixed bottom-4 right-4 z-[90] flex flex-col gap-2 w-full max-w-[400px] px-4 sm:px-0 pointer-events-none"
@@ -122,7 +123,7 @@ export function ToastProvider({ children }) {
             </div>
           );
         })}
-      </aside>
+      </div>
     </ToastContext.Provider>
   );
 }

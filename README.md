@@ -3,13 +3,19 @@
 Plataforma web para la gestión de páginas pedagógicas (materiales de aprendizaje
 asociados a programas de formación) del Servicio Nacional de Aprendizaje — SENA.
 
-**Stack:** Golang (backend, stdlib + `golang.org/x/crypto` para bcrypt) + React con Vite (frontend).
-El build de producción del frontend se **incrusta en el binario de Go** con
-`go:embed`: un solo binario sirve la API y la interfaz.
+**Stack:** Golang (backend, stdlib + `golang.org/x/crypto` para bcrypt) + **Next.js 15
+(App Router) + React 19 + Tailwind v3.4** (frontend) bajo el **estándar institucional
+SENA Olympo UI** (MIV 2024 / Resolución 1825 de 2024): tokens W3C DTCG, modo claro/oscuro/
+alto contraste AAA, componentes canónicos (`DashboardShell`, `ReusableTable`, `AccessibleDialog`,
+`useConfirm`/`useToast`, capa de gráficas Nivo) y gate de calidad `check-ap-compliance`
+(100/100 APPROVED). El build de producción del frontend es un **export estático** (`output: "export"`)
+que se **incrusta en el binario de Go** con `go:embed`: un solo binario sirve la API y la interfaz.
 
 **Política del equipo: NO usar npm, usar pnpm** (por seguridad). El
-`pnpm-workspace.yaml` con `allowBuilds: { esbuild: true }` es obligatorio
-(pnpm 11 bloquea los postinstall por defecto).
+`pnpm-workspace.yaml` (workspace `tests/` + `allowBuilds`) es obligatorio
+(pnpm 11 bloquea los postinstall por defecto). Las dependencias de producción
+viven en `frontend/package.json` (auditadas contra el stack-manifest del estándar);
+las de pruebas en `frontend/tests/package.json`.
 
 ## Estructura
 
@@ -17,7 +23,7 @@ El build de producción del frontend se **incrusta en el binario de Go** con
 sena-pedagogica/
 ├── backend/                      # API REST en Go — arquitectura hexagonal
 │   ├── main.go                   # Raíz de composición: flags, wiring, timeouts, apagado graceful
-│   ├── web.go                    # go:embed del build de React + fallback SPA
+│   ├── web.go                    # go:embed del export estático + resolución <ruta>/index.html
 │   ├── GLOSARIO.md               # Guía de lectura: capas, puertos, variables y patrones
 │   ├── internal/
 │   │   ├── dominio/              # Núcleo: Guia, Momento, estados, matriz de permisos,
@@ -27,42 +33,56 @@ sena-pedagogica/
 │   │   ├── aplicacion/           # Casos de uso (ServicioGuias, ServicioAcceso,
 │   │   │                         # ServicioConsulta) y errores de negocio
 │   │   └── adaptadores/
-│   │       ├── entrada/api/      # HTTP: rutas, CORS, middlewares + 21 tests de integración
+│   │       ├── entrada/api/      # HTTP: rutas, CORS, middlewares + tests de integración
 │   │       └── salida/           # almacenjson (JSON + escritura atómica), memoria
 │   │                             # (sesiones + limitador), auditoriajsonl, bcryptseguro, cripto
 │   └── data/                     # paginas.json, usuarios.json, auditoria.jsonl (se crean al primer arranque)
-└── frontend/                     # SPA en React (Vite) + tests con vitest
-    ├── public/img/               # sena-fondo-login.jpg (fondo fotográfico del login)
+└── frontend/                     # Next.js 15 App Router bajo estándar Olympo UI
+    ├── app/                      # Rutas: /login, /dashboard, /guias/{nueva,detalle,editar},
+    │                             # /auditoria + layout (anti-FOUC, Confirm/Toast/Auth providers),
+    │                             # loading/error/not-found, globals.css (tokens MIV + print GFPI-F-135)
+    ├── components/
+    │   ├── layout/               # DashboardShell, Header 80px, Sidebar 256/48px (del estándar)
+    │   ├── common/               # ReusableTable Two-Tier, FormComponent, StandardInput,
+    │   │                         # ActionButton, AccessibleDialog, StatusBadge, PageHeading…
+    │   ├── providers/            # ConfirmProvider (useConfirm z-80) y ToastProvider (useToast z-90)
+    │   ├── charts/               # Capa canónica @nivo (ChartFrame, KpiTile, paleta CHART_SERIES)
+    │   └── app/                  # Componentes de dominio: AsistenteGuia GFPI-F-135, VistaPreviaGuia,
+    │                             # DialogoRechazo, ConfigBadge, accionesGuia (matriz por rol)
+    ├── hooks/                    # useDirtyStateGuard, useUndoableAction, use-mobile (estándar)
     ├── src/
-    │   ├── App.jsx               # Dashboard, búsqueda, filtros, paginación, CRUD
-    │   ├── App.test.jsx          # Suite de tests (backend fake sobre fetch)
-    │   ├── test/setup.js         # Configuración de vitest + jsdom
-    │   ├── styles.css            # Tema institucional SENA (verde #39A900)
-    │   └── main.jsx
-    ├── eslint.config.js          # ESLint 9 (flat config)
-    └── vite.config.js            # build.outDir → ../backend/web/dist + config de test
+    │   ├── config/               # app.config.js + navigation.js (capa de adaptación del estándar)
+    │   ├── context/              # AuthContext: sesión Bearer en localStorage.sesion, /api/me,
+    │   │                         # config y catálogos compartidos
+    │   └── services/api.js       # Cliente fetch (sin axios): todos los endpoints REST del backend
+    ├── public/                   # fonts/inter-variable.woff2, logos SENA, sena-fondo-login.jpg
+    ├── tests/                    # Workspace pnpm de la suite vitest (34 tests: backend fake sobre
+    │                             # fetch mockeado + mocks de next/navigation)
+    ├── next.config.mjs           # output: "export", trailingSlash: true, images unoptimized
+    ├── tailwind.config.js        # darkMode: "class", screens.md 768px (tokens MIV)
+    └── package.json              # deps de producción (auditadas contra stack-manifest.json)
 ```
 
 ## Cómo ejecutar
 
 ### Desarrollo (dos procesos)
 
-1. **Backend** (puerto 8080):
+1. **Backend** (puerto 8080, con CORS para el puerto del front de desarrollo):
 
    ```bash
    cd backend
-   go run .
+   go run . -cors http://localhost:3099
    ```
 
-2. **Frontend** (puerto 5173, hace proxy de `/api` al backend):
+2. **Frontend** (puerto 3099; `NEXT_PUBLIC_API_BASE_URL` apunta al 8080 vía `.env.development`):
 
    ```bash
    cd frontend
-   pnpm install   # solo la primera vez
+   pnpm install   # instala el workspace raíz + tests/
    pnpm run dev
    ```
 
-3. Abrir [http://localhost:5173](http://localhost:5173)
+3. Abrir [http://localhost:3099](http://localhost:3099)
 
 ### Producción (un solo binario)
 
@@ -71,13 +91,13 @@ sena-pedagogica/
 luego el binario de Go:
 
 ```bash
-cd frontend && pnpm run build      # escribe en ../backend/web/dist
+cd frontend && pnpm run build:embed   # next build → out/ → backend/web/dist
 cd ../backend && go build -o sena-api .
-./sena-api                          # http://localhost:8080 sirve API + UI
+./sena-api                            # http://localhost:8080 sirve API + UI
 ```
 
 Flags: `-addr :8080`, `-data data/paginas.json`, `-cuentas data/usuarios.json`,
-`-auditoria data/auditoria.jsonl`, `-cors http://localhost:5173` (orígenes
+`-auditoria data/auditoria.jsonl`, `-cors http://localhost:3099` (orígenes
 CORS separados por coma), `-proxy` (si corre detrás de un proxy de confianza
 que establece `X-Forwarded-For`; sin ella la cabecera, falsificable, se
 ignora), `-tls-cert certificado.pem` y `-tls-key clave.pem` (HTTPS directo),
@@ -196,7 +216,7 @@ borrador ──(instructor envía)──▶ revisión ──(coordinación aprue
   renovación deslizante** (cada petición autenticada extiende la vigencia);
   poda de sesiones expiradas cada 10 minutos. El login devuelve `expiraEn`.
 - **CORS**: solo orígenes autorizados (`-cors`, por defecto
-  `http://localhost:5173`); sin `Origin` no se envían cabeceras CORS.
+  `http://localhost:3099`); sin `Origin` no se envían cabeceras CORS.
 - **Limitador de login**: máx. 10 intentos/min por IP y bloqueo de la cuenta
   por 15 min tras 5 fallos consecutivos (respuestas **429** con segundos de
   espera). La IP cliente sale de `RemoteAddr`; con `-proxy` usa la primera IP
@@ -263,13 +283,21 @@ la página 1 al cambiar la búsqueda o los filtros.
 # del dominio [matriz, reglas de creación/edición y de flujo])
 cd backend && go test ./...
 
-# Frontend (17 tests con vitest + Testing Library, backend fake sobre fetch:
-# login, matriz, asistente por momentos, revisión de la coordinación,
-# paginación, toast y componentes)
-cd frontend && pnpm test          # o: pnpm run test:watch
+# Frontend (34 tests con vitest + Testing Library, backend fake sobre fetch:
+# login, guards de sesión, matriz de permisos, tabla Two-Tier, asistente por
+# momentos GFPI-F-135, edición, visor, revisión de la coordinación,
+# auditoría, toast y navegación)
+cd frontend && pnpm test           # ejecuta el workspace tests/
+cd frontend && pnpm run test:watch # modo observación
 
 # Lint del frontend
 cd frontend && pnpm lint
+
+# Gate de calidad del estándar Olympo UI (requiere dev server en :3099 y
+# backend en :8080; objetivo: 100/100 APPROVED, 32/32 detectores)
+node <ruta-al-estándar>/sena-olympo-ui-standard/scripts/check-ap-compliance.mjs \
+  frontend --url http://127.0.0.1:3099 --api-url http://127.0.0.1:8080 \
+  --routes /,/login,/dashboard,/guias/nueva,/guias/detalle,/auditoria
 ```
 
 ## Funcionalidades

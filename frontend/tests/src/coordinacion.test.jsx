@@ -49,7 +49,7 @@ describe("Revisión de la coordinación", () => {
     await userEvent.click(screen.getByRole("button", { name: "Aprobar" }));
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Aprobar" }));
 
-    expect(await screen.findByText(/Guía aprobada ✓/)).toBeInTheDocument();
+    expect(await screen.findByText(/Guía aprobada/)).toBeInTheDocument();
     const llamada = backend.fetchMock.mock.calls.find(
       ([ruta, op]) => ruta === "/api/paginas/pg-3/aprobar" && op?.method === "POST",
     );
@@ -68,7 +68,7 @@ describe("Revisión de la coordinación", () => {
     await userEvent.click(screen.getByRole("button", { name: "Publicar" }));
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Publicar" }));
 
-    expect(await screen.findByText("Guía publicada ✓")).toBeInTheDocument();
+    expect(await screen.findByText("Guía publicada")).toBeInTheDocument();
     const llamada = backend.fetchMock.mock.calls.find(
       ([ruta, op]) => ruta === "/api/paginas/pg-9/publicar" && op?.method === "POST",
     );

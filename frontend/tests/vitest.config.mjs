@@ -10,12 +10,12 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: false,
-    setupFiles: ["./src/test/setup.jsx"],
+    setupFiles: ["./src/setup.jsx"],
     css: false,
   },
   resolve: {
     alias: {
-      "@": fileURLToPath(new URL("./", import.meta.url)),
+      "@": fileURLToPath(new URL("../", import.meta.url)),
     },
   },
 });

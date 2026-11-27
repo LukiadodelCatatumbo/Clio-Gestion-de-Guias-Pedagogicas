@@ -61,7 +61,7 @@ function EditorGuia() {
   const alGuardar = useCallback(
     async (datos) => {
       await editarGuia(guia.id, datos, sesion.token);
-      toast({ title: "Listo", message: "Guía actualizada ✓", variant: "success" });
+      toast({ title: "Listo", message: "Guía actualizada", variant: "success" });
       router.push(appConfig.routes.home);
     },
     [guia, sesion, toast, router],

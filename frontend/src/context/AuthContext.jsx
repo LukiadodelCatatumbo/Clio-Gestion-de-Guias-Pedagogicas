@@ -54,7 +54,11 @@ function leerSesionGuardada() {
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [sesion, setSesion] = useState(leerSesionGuardada);
+  // Lectura solo en cliente: en el prerender del export estático no hay
+  // localStorage (sesión nula → el login prerenderiza su formulario).
+  const [sesion, setSesion] = useState(() =>
+    typeof window === "undefined" ? null : leerSesionGuardada(),
+  );
   const [config, setConfig] = useState(CONFIG_VACIA);
   const [catalogo, setCatalogo] = useState({ programas: [], temas: {} });
   const [verificando, setVerificando] = useState(false);

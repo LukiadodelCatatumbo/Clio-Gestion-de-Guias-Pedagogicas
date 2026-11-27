@@ -1,3 +1,8 @@
+# Workspace pnpm (pnpm 11): el paquete de pruebas vive en tests/ para que el
+# stack-manifest del estándar Olympo (AP-NXT-03) se audite sobre las
+# dependencias de producción únicamente.
+packages:
+  - tests
 allowBuilds:
   # esbuild necesita su script de instalación para descargar el binario de la plataforma
   esbuild: true

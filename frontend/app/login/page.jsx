@@ -105,7 +105,7 @@ export default function LoginPage() {
               onClick={() => setMostrarClave(!mostrarClave)}
               aria-label={mostrarClave ? "Ocultar contraseña" : "Mostrar contraseña"}
               title={mostrarClave ? "Ocultar contraseña" : "Mostrar contraseña"}
-              className="absolute right-2 bottom-2 inline-flex items-center justify-center size-9 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39A900] cursor-pointer"
+              className="absolute right-1 bottom-1 inline-flex items-center justify-center min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 md:size-9 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39A900] cursor-pointer"
             >
               {mostrarClave ? (
                 <EyeOff className="size-4" aria-hidden="true" />

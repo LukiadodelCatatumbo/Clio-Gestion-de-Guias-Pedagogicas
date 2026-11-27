@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
+  CornerUpLeft,
   FileText,
   Loader2,
   Pencil,
@@ -91,7 +92,7 @@ export default function DashboardPage() {
       const accion = p.inhabilitada ? "habilitar" : "inhabilitar";
       try {
         await inhabilitarGuia(p.id, !p.inhabilitada, sesion.token);
-        notificar(`Guía ${accion}da ✓`);
+        notificar(`Guía ${accion}da`);
         await cargar();
       } catch (err) {
         notificar(`No se pudo ${accion}: ${err.message}`, "error");
@@ -106,7 +107,7 @@ export default function DashboardPage() {
         case "aprobar":
           try {
             await aprobarGuia(p.id, sesion.token);
-            notificar("Guía aprobada ✓ — el instructor ya puede publicarla");
+            notificar("Guía aprobada: el instructor ya puede publicarla");
             await cargar();
           } catch (err) {
             notificar(`No se pudo aprobar: ${err.message}`, "error");
@@ -115,7 +116,7 @@ export default function DashboardPage() {
         case "publicar":
           try {
             await publicarGuia(p.id, sesion.token);
-            notificar("Guía publicada ✓");
+            notificar("Guía publicada");
             await cargar();
           } catch (err) {
             notificar(`No se pudo publicar: ${err.message}`, "error");
@@ -247,8 +248,8 @@ export default function DashboardPage() {
         title: "Devolución de coordinación",
         render: (row) =>
           row.comentario && row.estado === "borrador" ? (
-            <span className="text-xs text-rose-600 dark:text-rose-400 font-medium">
-              ↩ {row.comentario}
+            <span className="inline-flex items-center gap-1 text-xs text-rose-600 dark:text-rose-400 font-medium">
+              <CornerUpLeft className="size-3.5 shrink-0" aria-hidden="true" /> {row.comentario}
             </span>
           ) : (
             "—"

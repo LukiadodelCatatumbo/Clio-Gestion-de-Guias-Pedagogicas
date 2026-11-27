@@ -27,7 +27,7 @@ export default function NuevaGuiaPage() {
   const alGuardar = useCallback(
     async (datos) => {
       await crearGuia(datos, sesion.token);
-      toast({ title: "Listo", message: "Guía creada ✓", variant: "success" });
+      toast({ title: "Listo", message: "Guía creada", variant: "success" });
       router.push(appConfig.routes.home);
     },
     [sesion, toast, router],

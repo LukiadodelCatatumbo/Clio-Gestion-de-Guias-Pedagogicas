@@ -7,11 +7,11 @@
   "scripts": {
     "dev": "next dev -p 3099",
     "build": "next build",
-    "build:embed": "next build && rm -rf ../backend/web/dist && cp -r out ../backend/web/dist",
+    "build:embed": "next build && rm -rf ../backend/web/dist && cp -r out ../backend/web/dist && rm -rf out",
     "start": "next start -p 3099",
     "lint": "next lint",
-    "test": "vitest run",
-    "test:watch": "vitest"
+    "test": "pnpm -C tests test",
+    "test:watch": "pnpm -C tests test:watch"
   },
   "dependencies": {
     "@nivo/bar": "^0.99.0",
@@ -23,18 +23,10 @@
     "react-select": "^5.10.1"
   },
   "devDependencies": {
-    "@testing-library/dom": "^10.4.0",
-    "@testing-library/jest-dom": "^6.6.3",
-    "@testing-library/react": "^16.1.0",
-    "@testing-library/user-event": "^14.5.2",
-    "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.20",
     "eslint": "^9.0.0",
     "eslint-config-next": "^15.0.0",
-    "globals": "^15.14.0",
-    "jsdom": "^25.0.1",
     "postcss": "^8.4.47",
-    "tailwindcss": "^3.4.17",
-    "vitest": "^3.0.5"
+    "tailwindcss": "^3.4.17"
   }
 }

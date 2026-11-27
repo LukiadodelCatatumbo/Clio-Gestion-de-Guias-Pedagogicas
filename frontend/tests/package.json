@@ -1,0 +1,22 @@
+{
+  "name": "sena-pedagogica-frontend-tests",
+  "version": "2.0.0",
+  "description": "Suite vitest de la UI (monta las páginas con los providers del layout y un backend fake)",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/user-event": "^14.5.2",
+    "@vitejs/plugin-react": "^4.3.4",
+    "globals": "^15.14.0",
+    "jsdom": "^25.0.1",
+    "vitest": "^3.0.5"
+  }
+}

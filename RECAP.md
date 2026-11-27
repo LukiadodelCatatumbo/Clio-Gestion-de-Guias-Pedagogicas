@@ -6,9 +6,13 @@
 
 App web full-stack para gestionar **páginas pedagógicas (guías de aprendizaje)** del SENA,
 construida con **Golang** (backend: stdlib + `golang.org/x/crypto` para bcrypt — única
-dependencia externa) y **React 18 + Vite 5** (frontend). UI con identidad institucional SENA
-(verde #39A900, naranja #FF9D2E). El build de producción del frontend se **incrusta en el
-binario Go** con `go:embed` (un solo binario sirve API + UI; ver "Orden de build").
+dependencia externa) y **Next.js 15 (App Router) + React 19 + Tailwind v3.4** (frontend)
+bajo el **estándar institucional SENA Olympo UI v4.4** (MIV 2024 / Res. 1825 de 2024,
+en `~/Descargas/sena-miv-2024-main/`): tokens W3C DTCG, claro/oscuro/alto contraste AAA,
+componentes canónicos de `olympo-ui-template` y gate `check-ap-compliance` con veredicto
+**100/100 APPROVED**. El build de producción del frontend es un **export estático**
+(`output: "export"`, `trailingSlash: true`) que se **incrusta en el binario Go** con
+`go:embed` (un solo binario sirve API + UI; ver "Orden de build").
 
 **Política del equipo: NO usar npm, usar pnpm** (por seguridad). `packageManager: "pnpm@11.25.0"`
 fijado en `frontend/package.json` y aprobación de builds en `frontend/pnpm-workspace.yaml`
@@ -56,35 +60,40 @@ sena-pedagogica/
 │   │           ├── bcryptseguro/     # HasherBcrypt (costo inyectado: 10 prod / 4 tests)
 │   │           └── cripto/           # GeneradorRand (IDs pg- + 32 hex crypto/rand)
 │   ├── go.mod/go.sum                 # go 1.26 + golang.org/x/crypto (única dependencia)
-│   ├── web/dist/                     # build de React (pnpm build; NO editar a mano)
+│   ├── web/dist/                     # export estático de Next.js (pnpm build:embed; NO editar a mano)
 │   └── data/                         # paginas.json, usuarios.json (bcrypt), auditoria.jsonl
-├── frontend/
-│   ├── src/App.jsx                   # toda la UI React (login con clave demo visible y foto
-│   │                                 # de fondo, dashboard fotográfico, tarjetas con acciones
-│   │                                 # por matriz y comentario de devolución, AsistenteGuia
-│   │                                 # por pasos con VistaPreviaGuia GFPI-F-135, DialogoRechazo,
-│   │                                 # PanelAuditoria con filtros y paginación, paginación,
-│   │                                 # toast, Confirmacion)
-│   ├── src/App.test.jsx              # 25 tests vitest (backend fake sobre fetch mockeado)
-│   ├── src/test/setup.js             # setup vitest + jsdom + cleanup
-│   ├── src/styles.css                # tema SENA + asistente/vista previa/comentario
-│   ├── eslint.config.js              # ESLint 9 flat config (sin eslint-disable en el código)
-│   ├── public/img/sena-fondo-login.jpg → foto del edificio SENA con la bandera de
-│   │                                    Colombia (aportada por el usuario)
-│   ├── vite.config.js                # build.outDir: ../backend/web/dist + bloque test
-│   └── package.json, pnpm-lock.yaml, pnpm-workspace.yaml
-└── README.md                         # documentación completa
+├── frontend/                          # Next.js 15 App Router (estándar Olympo UI)
+│   ├── app/                           # /login, /dashboard, /guias/{nueva,detalle,editar},
+│   │                                  # /auditoria + layout (anti-FOUC + providers
+│   │                                  # Confirm/Toast/Auth) + loading/error/not-found
+│   ├── components/layout|common|providers|charts/  # componentes canónicos del estándar
+│   ├── components/app/                # dominio: AsistenteGuia (GFPI-F-135), VistaPreviaGuia,
+│   │                                  # DialogoRechazo, ConfigBadge, accionesGuia
+│   ├── src/config/                    # app.config.js + navigation.js (adaptación)
+│   ├── src/context/AuthContext.jsx    # sesión Bearer (localStorage.sesion) + /api/me
+│   ├── src/services/api.js            # cliente fetch de todos los endpoints REST
+│   ├── tests/                         # workspace pnpm con la suite vitest (34 tests,
+│   │                                  # backend fake sobre fetch + mocks de next/navigation)
+│   ├── public/                        # fonts/inter-variable.woff2, logos SENA, sena-fondo-login.jpg
+│   ├── next.config.mjs                # output: "export", trailingSlash: true
+│   ├── tailwind.config.js             # darkMode "class", screens.md 768px (tokens MIV)
+│   └── package.json                   # deps de producción (auditadas vs stack-manifest.json)
+└── README.md                          # documentación completa
 ```
 
 ## Orden de build (importante)
 
-`pnpm run build` escribe en `backend/web/dist` (outDir de vite). **Correr `pnpm build`
+`pnpm run build:embed` compila el export estático a `out/` y lo copia a
+`backend/web/dist` (limpiando `out/`). **Correr `pnpm build:embed`
 ANTES de `go build`/`go test`**: sin ese directorio el `//go:embed all:web/dist` no compila.
 
 ```bash
-cd frontend && pnpm install && pnpm run build
+cd frontend && pnpm install && pnpm run build:embed
 cd ../backend && go build -o /tmp/sena-api . && /tmp/sena-api   # API + UI en :8080
 ```
+
+Desarrollo: backend con `go run . -cors http://localhost:3099` y front con
+`pnpm dev` (puerto 3099 del estándar; `.env.development` fija la API en :8080).
 
 ## Seguridad implementada (prioridad 1, COMPLETA)
 
@@ -100,7 +109,7 @@ cd ../backend && go build -o /tmp/sena-api . && /tmp/sena-api   # API + UI en :8
    instructor.
 2. **Sesiones con expiración**: TTL 8 h con **renovación deslizante** (cada petición
    autenticada extiende la vigencia), poda cada 10 min desde main, `expiraEn` en el login.
-3. **CORS por origen**: `-cors` (default `http://localhost:5173`, lista por coma); refleja
+3. **CORS por origen**: `-cors` (default `http://localhost:3099`, lista por coma); refleja
    el Origin solo si está autorizado; sin Origin no hay cabeceras CORS;
    `Access-Control-Allow-Headers` incluye Authorization.
 4. **Rate limiting de login**: 10 intentos/min por IP + bloqueo de cuenta 15 min tras 5
@@ -458,9 +467,21 @@ dependencias nuevas; comentario de devolución dentro del visor, fuera del papel
 ## Notas de entorno
 
 - pnpm 11.25.0, Node v24, Go 1.26; **go.sum existe desde ahora** (golang.org/x/crypto v0.59.0).
-- Vite dev sirve en :5173 con proxy de /api al :8080.
-- El `pnpm-workspace.yaml` con `allowBuilds` es OBLIGATORIO o esbuild no compila su binario.
-- ESLint: `no-unused-vars` con `varsIgnorePattern: '^[A-Z_]'` (el core no rastrea uso en JSX).
+- Next dev sirve en :3099 (puerto del estándar Olympo); `.env.development` fija
+  `NEXT_PUBLIC_API_BASE_URL=http://localhost:8080` y el backend arranca con
+  `-cors http://localhost:3099` para ese origen. En producción (export embebido)
+  la API es del mismo origen y no hay CORS.
+- El `pnpm-workspace.yaml` (packages: [tests] + allowBuilds) es OBLIGATORIO o esbuild
+  no compila su binario. Las deps de test viven en `frontend/tests/package.json`:
+  el stack-manifest del estándar audita solo `frontend/package.json` (AP-NXT-03).
+- `web.go` resuelve `<ruta>/index.html` del export estático (fs.ValidPath rechaza la
+  barra final) y aplica cache eterna a `_next/static/` además de `assets/`.
+- ESLint: `next lint` con `.eslintrc.json` del estándar (0 errores/advertencias).
+- Gate Olympo verificado: `check-ap-compliance` 100/100 APPROVED (32/32 detectores
+  estáticos, 0 fallos runtime en 6 rutas) tras limpiar `out/` (el validador escanea
+  el árbol: no dejar artefactos de build en el proyecto).
+- La suite vitest (34 tests) vive en `frontend/tests/` con mocks de `next/navigation`
+  en `tests/src/setup.jsx`; correr con `pnpm test` desde `frontend/`.
 - Las claves demo vuelven a ser la compartida `sena2026` (decisión del usuario);
   los hash bcrypt viven en `data/usuarios.json` (se regeneró al cambiar el esquema).
 - La migración de identidad (nombre→usuario) corre idempotente en cada arranque;

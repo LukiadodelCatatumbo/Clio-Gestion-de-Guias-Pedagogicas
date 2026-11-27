@@ -54,7 +54,7 @@ describe("Asistente por momentos (nueva guía)", () => {
     expect(screen.getAllByText("3.1 Reflexión inicial").length).toBeGreaterThanOrEqual(1);
     await userEvent.click(screen.getByRole("button", { name: "Guardar como borrador" }));
 
-    expect(await screen.findByText("Guía creada ✓")).toBeInTheDocument();
+    expect(await screen.findByText("Guía creada")).toBeInTheDocument();
     const llamada = backend.fetchMock.mock.calls.find(
       ([ruta, op]) => ruta === "/api/paginas" && op?.method === "POST",
     );
@@ -88,7 +88,7 @@ describe("Asistente por momentos (nueva guía)", () => {
 
     expect(screen.getByText("3.5 Evaluación y cierre")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Guardar como borrador" }));
-    expect(await screen.findByText("Guía creada ✓")).toBeInTheDocument();
+    expect(await screen.findByText("Guía creada")).toBeInTheDocument();
   });
 
   it("exige el contenido de cada momento antes de continuar", async () => {
@@ -137,7 +137,7 @@ describe("Editar guía existente", () => {
     }
     await userEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
 
-    expect(await screen.findByText("Guía actualizada ✓")).toBeInTheDocument();
+    expect(await screen.findByText("Guía actualizada")).toBeInTheDocument();
     const llamada = backend.fetchMock.mock.calls.find(
       ([ruta, op]) => ruta === "/api/paginas/pg-1" && op?.method === "PUT",
     );

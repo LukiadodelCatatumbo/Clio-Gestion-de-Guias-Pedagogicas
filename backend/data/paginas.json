@@ -1,0 +1,221 @@
+[
+  {
+    "id": "pg-1",
+    "titulo": "Fundamentos de Programación",
+    "descripcion": "Fundamentos del lenguaje Go orientado a los programas de formación del SENA en análisis y desarrollo de software.",
+    "programa": "Análisis y Desarrollo de Software (ADSO)",
+    "contenido": "En esta página pedagógica encontrarás: 1) Historia y filosofía de Go. 2) Instalación del entorno. 3) Estructuras básicas: variables, funciones y control de flujo. 4) Primer proyecto: API REST con la biblioteca estándar. Recursos recomendados y guías de aprendizaje por momentos pedagógicos.",
+    "autor": "cmendoza",
+    "estado": "publicada",
+    "etiquetas": [
+      "go",
+      "backend",
+      "programación"
+    ],
+    "momentos": [],
+    "comentario": "",
+    "inhabilitada": false,
+    "createdAt": "2026-11-13T15:33:38-05:00",
+    "updatedAt": "2026-11-13T15:55:07-05:00"
+  },
+  {
+    "id": "pg-2",
+    "titulo": "Didáctica por Momentos Pedagógicos",
+    "descripcion": "Guía para instructores sobre la planeación de ambientes de aprendizaje usando la estrategia de momentos pedagógicos del SENA.",
+    "programa": "Formación de Instructores",
+    "contenido": "Estructura de la página: me evocas, me hago saber, me aproximo, me atrevo, y valoro lo aprendido. Incluye plantillas descargables para la planeación de unidades didácticas y ejemplos aplicados a cada perfil de egreso.",
+    "autor": "arestrepo",
+    "estado": "publicada",
+    "etiquetas": [
+      "didáctica",
+      "planeación",
+      "sena"
+    ],
+    "momentos": [],
+    "comentario": "",
+    "inhabilitada": true,
+    "createdAt": "2026-11-13T15:33:38-05:00",
+    "updatedAt": "2026-11-19T11:02:15-05:00"
+  },
+  {
+    "id": "pg-3",
+    "titulo": "Redes y Conectividad",
+    "descripcion": "",
+    "programa": "Técnico en Sistemas",
+    "contenido": "",
+    "autor": "jpalacios",
+    "estado": "borrador",
+    "etiquetas": [],
+    "momentos": [],
+    "comentario": "Falta la rúbrica de evaluación y los materiales de apoyo del momento 2.",
+    "inhabilitada": false,
+    "createdAt": "2026-11-13T15:33:38-05:00",
+    "updatedAt": "2026-11-20T10:46:17-05:00"
+  },
+  {
+    "id": "pg-1794602127873459828",
+    "titulo": "Soporte Técnico y Atención a Usuarios",
+    "descripcion": "",
+    "programa": "Técnico en Sistemas",
+    "contenido": "",
+    "autor": "jpalacios",
+    "estado": "borrador",
+    "etiquetas": [],
+    "momentos": [],
+    "comentario": "",
+    "inhabilitada": false,
+    "createdAt": "2026-11-13T15:35:27-05:00",
+    "updatedAt": "2026-11-13T15:35:27-05:00"
+  },
+  {
+    "id": "pg-1794602367577614201",
+    "titulo": "Programación Orientada a Objetos",
+    "descripcion": "",
+    "programa": "Análisis y Desarrollo de Software (ADSO)",
+    "contenido": "",
+    "autor": "dramirez",
+    "estado": "publicada",
+    "etiquetas": [],
+    "momentos": [],
+    "comentario": "",
+    "inhabilitada": false,
+    "createdAt": "2026-11-13T15:39:27-05:00",
+    "updatedAt": "2026-11-13T15:48:23-05:00"
+  },
+  {
+    "id": "pg-1794602464980795413",
+    "titulo": "Estructuras de Datos y Algoritmos",
+    "descripcion": "",
+    "programa": "Análisis y Desarrollo de Software (ADSO)",
+    "contenido": "",
+    "autor": "cmendoza",
+    "estado": "revision",
+    "etiquetas": [
+      "algoritmos"
+    ],
+    "momentos": [],
+    "comentario": "",
+    "inhabilitada": false,
+    "createdAt": "2026-11-13T15:41:04-05:00",
+    "updatedAt": "2026-11-19T16:06:19-05:00"
+  },
+  {
+    "id": "pg-1795110531113543415",
+    "titulo": "Programación Orientada a Objetos",
+    "descripcion": "",
+    "programa": "Análisis y Desarrollo de Software (ADSO)",
+    "contenido": "Actividades\n",
+    "autor": "jpalacios",
+    "estado": "publicada",
+    "etiquetas": [],
+    "momentos": [],
+    "comentario": "",
+    "inhabilitada": false,
+    "createdAt": "2026-11-19T12:48:51-05:00",
+    "updatedAt": "2026-11-20T10:46:51-05:00"
+  },
+  {
+    "id": "pg-403288d8c7c9a5608ec5ca2be55e8d12",
+    "titulo": "Diseño y Construcción de Bases de Datos",
+    "descripcion": "Guía para estructurar el modelo lógico y físico de bases de datos a partir de un caso de estudio.",
+    "programa": "Análisis y Desarrollo de Software (ADSO)",
+    "contenido": "",
+    "autor": "cmendoza",
+    "estado": "borrador",
+    "etiquetas": [
+      "bases de datos",
+      "sql",
+      "modelado"
+    ],
+    "momentos": [
+      {
+        "nombre": "Reflexión inicial",
+        "contenido": "Plenaria de lluvia de ideas: ¿por qué son importantes los datos? Saberes previos sobre hojas de cálculo."
+      },
+      {
+        "nombre": "Contextualización",
+        "contenido": "Caso de estudio de la clínica veterinaria: identificar entidades, atributos y relaciones; lectura sobre modelos de datos."
+      },
+      {
+        "nombre": "Apropiación del conocimiento",
+        "contenido": "Elaboración del modelo conceptual (diagrama ER), normalización y construcción del modelo lógico y físico."
+      },
+      {
+        "nombre": "Transferencia del conocimiento",
+        "contenido": "Implementar la base de datos del proyecto formativo en MySQL y socializar los diagramas en mesa redonda."
+      }
+    ],
+    "comentario": "",
+    "inhabilitada": false,
+    "createdAt": "2026-11-20T10:45:47-05:00",
+    "updatedAt": "2026-11-20T10:45:47-05:00"
+  },
+  {
+    "id": "pg-584187eb6f27dd8aa58b93fd5286a17f",
+    "titulo": "Diseño y Construcción de Bases de Datos",
+    "descripcion": "enseñar",
+    "programa": "Análisis y Desarrollo de Software (ADSO)",
+    "contenido": "",
+    "autor": "lgomez",
+    "estado": "borrador",
+    "etiquetas": [
+      "bases de datos"
+    ],
+    "momentos": [
+      {
+        "nombre": "Reflexión inicial",
+        "contenido": "sql"
+      },
+      {
+        "nombre": "Contextualización",
+        "contenido": "desde el computador"
+      },
+      {
+        "nombre": "Apropiación del conocimiento",
+        "contenido": "ver imagenes"
+      },
+      {
+        "nombre": "Transferencia del conocimiento",
+        "contenido": "ola"
+      }
+    ],
+    "comentario": "",
+    "inhabilitada": false,
+    "createdAt": "2026-11-20T15:28:30-05:00",
+    "updatedAt": "2026-11-20T15:28:30-05:00"
+  },
+  {
+    "id": "pg-4074f21963fcbe3f1a6910866c861702",
+    "titulo": "Programación Orientada a Objetos",
+    "descripcion": "Que aprendan",
+    "programa": "Análisis y Desarrollo de Software (ADSO)",
+    "contenido": "",
+    "autor": "lgomez",
+    "estado": "revision",
+    "etiquetas": [
+      "Java"
+    ],
+    "momentos": [
+      {
+        "nombre": "Reflexión inicial",
+        "contenido": "En PostgreSql"
+      },
+      {
+        "nombre": "Contextualización",
+        "contenido": "Guias"
+      },
+      {
+        "nombre": "Apropiación del conocimiento",
+        "contenido": "Hacer una base de datos simple"
+      },
+      {
+        "nombre": "Transferencia del conocimiento",
+        "contenido": "Manejo de datos"
+      }
+    ],
+    "comentario": "",
+    "inhabilitada": false,
+    "createdAt": "2026-11-27T11:07:37-05:00",
+    "updatedAt": "2026-11-27T11:07:37-05:00"
+  }
+]

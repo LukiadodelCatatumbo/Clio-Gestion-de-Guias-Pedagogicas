@@ -1,0 +1,11 @@
+[Unit]
+Description=Respaldo diario de Gestión de Páginas Pedagógicas SENA
+
+[Timer]
+OnCalendar=*-*-* 02:30:00
+Persistent=true
+RandomizedDelaySec=15m
+Unit=sena-pedagogica-backup.service
+
+[Install]
+WantedBy=timers.target

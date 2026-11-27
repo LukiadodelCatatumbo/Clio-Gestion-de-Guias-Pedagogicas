@@ -1,0 +1,62 @@
+[
+  {
+    "usuario": "superadmin",
+    "nombre": "Superadministrador",
+    "rol": "superadmin",
+    "hash": "$2a$10$iTfwM5P/aCzuhCkViWpyO.DpWp3WrVZkuHbaMvZuP65cpRUqUgRK2"
+  },
+  {
+    "usuario": "coordinador",
+    "nombre": "Coordinación Académica",
+    "rol": "coordinador",
+    "hash": "$2a$10$TVM7W9sK1Xpk27.ID3xC.uY/Bbaaxo7uh/nDfcDW5qGlN5usaer/K"
+  },
+  {
+    "usuario": "cmendoza",
+    "nombre": "Instructor Carlos Mendoza",
+    "rol": "instructor",
+    "hash": "$2a$10$XIkhR.0qtGbif7eAv0UVpuKbYp6BSgN0FBRLte34e.ixO4MHOcamy"
+  },
+  {
+    "usuario": "arestrepo",
+    "nombre": "Instructora Ana Restrepo",
+    "rol": "instructor",
+    "hash": "$2a$10$kayAA7BQiuYU8Fnc3aDlRecfW9GZaDh5aJ9vcxzZ5F8EWpEThO8gq"
+  },
+  {
+    "usuario": "jpalacios",
+    "nombre": "Instructor Jorge Palacios",
+    "rol": "instructor",
+    "hash": "$2a$10$qa.e3R9Z78.rrF6ZDdJjqOj3/RmKs963ZAsapjchsasl11Gn.pL42"
+  },
+  {
+    "usuario": "lgomez",
+    "nombre": "Instructora Laura Gómez",
+    "rol": "instructor",
+    "hash": "$2a$10$QteZgqL4aCcFn10L73EKhuIeM75CUa/QJCT2txYvsuNrs/caLvPPO"
+  },
+  {
+    "usuario": "mtorres",
+    "nombre": "Instructora María Torres",
+    "rol": "instructor",
+    "hash": "$2a$10$qiA/CrNyDgVE4hdtzDH2WuOdccI2T9is8l9Gy80w/0MjUiD6O79o."
+  },
+  {
+    "usuario": "dramirez",
+    "nombre": "Instructor Diego Ramírez",
+    "rol": "instructor",
+    "hash": "$2a$10$dg8GEawfuP6f/vVj/FxvG.zdR/0mQIxDDjtMW15u7V7LgOBYARcuG"
+  },
+  {
+    "usuario": "cruiz",
+    "nombre": "Instructor Camilo Ruiz",
+    "rol": "instructor",
+    "hash": "$2a$10$7rAjQseU6.Uc5hJutwNOIevYy6Ug6Jtbt18CN8a46.kuVOx.NFis2"
+  },
+  {
+    "usuario": "svaldes",
+    "nombre": "Instructora Sofía Valdés",
+    "rol": "instructor",
+    "hash": "$2a$10$09vBwud61Sf9O9v6oG8XOegSCCKiZEg9NhFaaNTB2lsQARLeUdcim"
+  }
+]

@@ -1,0 +1,20 @@
+[Unit]
+Description=Gestión de Páginas Pedagógicas SENA
+After=network.target
+
+[Service]
+Type=simple
+User=sena-pedagogica
+Group=sena-pedagogica
+WorkingDirectory=/opt/sena-pedagogica/backend
+ExecStart=/opt/sena-pedagogica/sena-api -demo=false -addr 127.0.0.1:8080 -data /var/lib/sena-pedagogica/paginas.json -cuentas /var/lib/sena-pedagogica/usuarios.json -auditoria /var/lib/sena-pedagogica/auditoria.jsonl -cors https://pedagogica.example.edu.co
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/sena-pedagogica
+
+[Install]
+WantedBy=multi-user.target

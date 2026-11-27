@@ -1,0 +1,83 @@
+{"fecha":"2026-11-19T13:11:07-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-19T13:11:22-05:00","usuario":"coordinador","accion":"login_fallido"}
+{"fecha":"2026-11-19T13:11:22-05:00","usuario":"coordinador","accion":"login_fallido"}
+{"fecha":"2026-11-19T13:11:22-05:00","usuario":"coordinador","accion":"login_fallido"}
+{"fecha":"2026-11-19T13:11:22-05:00","usuario":"coordinador","accion":"login_fallido"}
+{"fecha":"2026-11-19T13:11:23-05:00","usuario":"coordinador","accion":"login_fallido"}
+{"fecha":"2026-11-19T13:11:23-05:00","usuario":"superadmin","accion":"login"}
+{"fecha":"2026-11-19T13:11:23-05:00","usuario":"cmendoza","accion":"login"}
+{"fecha":"2026-11-19T13:11:53-05:00","usuario":"cmendoza","accion":"login"}
+{"fecha":"2026-11-19T13:12:28-05:00","usuario":"cmendoza","accion":"login_fallido"}
+{"fecha":"2026-11-19T13:12:28-05:00","usuario":"cmendoza","accion":"login"}
+{"fecha":"2026-11-19T13:12:55-05:00","usuario":"cmendoza","accion":"login"}
+{"fecha":"2026-11-19T13:12:55-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-19T13:13:37-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-19T13:28:54-05:00","usuario":"cmendoza","accion":"login"}
+{"fecha":"2026-11-19T13:28:55-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-19T13:29:08-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-19T15:16:19-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-19T16:06:01-05:00","usuario":"cmendoza","accion":"login"}
+{"fecha":"2026-11-19T16:06:19-05:00","usuario":"cmendoza","accion":"login"}
+{"fecha":"2026-11-19T16:06:19-05:00","usuario":"cmendoza","accion":"editar","detalle":"Estructuras de Datos y Algoritmos"}
+{"fecha":"2026-11-20T10:42:24-05:00","usuario":"cmendoza","accion":"login"}
+{"fecha":"2026-11-20T10:42:24-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-20T10:42:36-05:00","usuario":"cmendoza","accion":"login"}
+{"fecha":"2026-11-20T10:42:36-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-20T10:42:37-05:00","usuario":"cmendoza","accion":"crear","detalle":"Diseño y Construcción de Bases de Datos"}
+{"fecha":"2026-11-20T10:42:37-05:00","usuario":"coordinador","accion":"aprobar","detalle":"Diseño y Construcción de Bases de Datos"}
+{"fecha":"2026-11-20T10:42:37-05:00","usuario":"cmendoza","accion":"publicar","detalle":"Diseño y Construcción de Bases de Datos"}
+{"fecha":"2026-11-20T10:42:50-05:00","usuario":"cmendoza","accion":"login"}
+{"fecha":"2026-11-20T10:42:50-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-20T10:42:50-05:00","usuario":"superadmin","accion":"login"}
+{"fecha":"2026-11-20T10:42:50-05:00","usuario":"coordinador","accion":"devolver","detalle":"Diseño y Construcción de Bases de Datos"}
+{"fecha":"2026-11-20T10:42:51-05:00","usuario":"cmendoza","accion":"editar","detalle":"Diseño y Construcción de Bases de Datos (estado: borrador → revision)"}
+{"fecha":"2026-11-20T10:42:51-05:00","usuario":"superadmin","accion":"eliminar","detalle":"Diseño y Construcción de Bases de Datos"}
+{"fecha":"2026-11-20T10:44:42-05:00","usuario":"cmendoza","accion":"login"}
+{"fecha":"2026-11-20T10:45:47-05:00","usuario":"cmendoza","accion":"crear","detalle":"Diseño y Construcción de Bases de Datos"}
+{"fecha":"2026-11-20T10:46:02-05:00","usuario":"cmendoza","accion":"logout"}
+{"fecha":"2026-11-20T10:46:03-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-20T10:46:17-05:00","usuario":"coordinador","accion":"devolver","detalle":"Redes y Conectividad"}
+{"fecha":"2026-11-20T10:46:37-05:00","usuario":"coordinador","accion":"aprobar","detalle":"Programación Orientada a Objetos"}
+{"fecha":"2026-11-20T10:46:49-05:00","usuario":"coordinador","accion":"logout"}
+{"fecha":"2026-11-20T10:46:49-05:00","usuario":"jpalacios","accion":"login"}
+{"fecha":"2026-11-20T10:46:51-05:00","usuario":"jpalacios","accion":"publicar","detalle":"Programación Orientada a Objetos"}
+{"fecha":"2026-11-20T11:09:22-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-20T11:10:20-05:00","usuario":"coordinador","accion":"logout"}
+{"fecha":"2026-11-20T11:10:31-05:00","usuario":"superadmin","accion":"login"}
+{"fecha":"2026-11-20T11:10:41-05:00","usuario":"superadmin","accion":"logout"}
+{"fecha":"2026-11-20T11:14:20-05:00","usuario":"lgomez","accion":"login"}
+{"fecha":"2026-11-20T13:41:34-05:00","usuario":"cmendoza","accion":"login"}
+{"fecha":"2026-11-20T13:41:34-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-20T13:41:35-05:00","usuario":"superadmin","accion":"login"}
+{"fecha":"2026-11-20T13:41:52-05:00","usuario":"cmendoza","accion":"login"}
+{"fecha":"2026-11-20T13:42:09-05:00","usuario":"cmendoza","accion":"login"}
+{"fecha":"2026-11-20T13:42:09-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-20T13:42:09-05:00","usuario":"superadmin","accion":"login"}
+{"fecha":"2026-11-20T13:42:09-05:00","usuario":"cmendoza","accion":"crear","detalle":"Despliegue y Operación de Aplicaciones (DevOps)"}
+{"fecha":"2026-11-20T13:42:09-05:00","usuario":"coordinador","accion":"aprobar","detalle":"Despliegue y Operación de Aplicaciones (DevOps)"}
+{"fecha":"2026-11-20T13:42:09-05:00","usuario":"cmendoza","accion":"publicar","detalle":"Despliegue y Operación de Aplicaciones (DevOps)"}
+{"fecha":"2026-11-20T13:42:10-05:00","usuario":"coordinador","accion":"devolver","detalle":"Despliegue y Operación de Aplicaciones (DevOps)"}
+{"fecha":"2026-11-20T13:42:10-05:00","usuario":"superadmin","accion":"eliminar","detalle":"Despliegue y Operación de Aplicaciones (DevOps)"}
+{"fecha":"2026-11-20T15:26:42-05:00","usuario":"lgomez","accion":"login"}
+{"fecha":"2026-11-20T15:28:30-05:00","usuario":"lgomez","accion":"crear","detalle":"Diseño y Construcción de Bases de Datos"}
+{"fecha":"2026-11-20T15:28:40-05:00","usuario":"lgomez","accion":"logout"}
+{"fecha":"2026-11-20T15:36:56-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-20T15:39:01-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-20T15:40:48-05:00","usuario":"coordinador","accion":"logout"}
+{"fecha":"2026-11-20T15:40:49-05:00","usuario":"cmendoza","accion":"login"}
+{"fecha":"2026-11-24T15:35:04-05:00","usuario":"lgomez","accion":"login_fallido"}
+{"fecha":"2026-11-24T15:35:13-05:00","usuario":"lgomez","accion":"login"}
+{"fecha":"2026-11-24T15:35:44-05:00","usuario":"lgomez","accion":"logout"}
+{"fecha":"2026-11-25T10:25:29-05:00","usuario":"mtorres","accion":"login"}
+{"fecha":"2026-11-25T10:25:43-05:00","usuario":"mtorres","accion":"logout"}
+{"fecha":"2026-11-26T08:58:09-05:00","usuario":"lgomez","accion":"login"}
+{"fecha":"2026-11-26T08:58:13-05:00","usuario":"lgomez","accion":"logout"}
+{"fecha":"2026-11-26T09:06:24-05:00","usuario":"lgomez","accion":"login"}
+{"fecha":"2026-11-27T10:35:53-05:00","usuario":"lgomez","accion":"login"}
+{"fecha":"2026-11-27T10:36:03-05:00","usuario":"lgomez","accion":"logout"}
+{"fecha":"2026-11-27T11:04:42-05:00","usuario":"lgomez","accion":"login"}
+{"fecha":"2026-11-27T11:07:38-05:00","usuario":"lgomez","accion":"crear","detalle":"Programación Orientada a Objetos"}
+{"fecha":"2026-11-27T11:07:55-05:00","usuario":"lgomez","accion":"logout"}
+{"fecha":"2026-11-27T11:08:04-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-27T11:25:23-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-27T11:26:01-05:00","usuario":"coordinador","accion":"logout"}

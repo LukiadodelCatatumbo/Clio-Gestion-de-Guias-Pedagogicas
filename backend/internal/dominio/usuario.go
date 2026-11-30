@@ -38,6 +38,7 @@ type AutorInfo struct {
 type RegistroAuditoria struct {
 	Fecha   string `json:"fecha"` // RFC3339
 	Usuario string `json:"usuario"`
+	Rol     string `json:"rol,omitempty"` // rol actual de la cuenta al consultar
 	Accion  string `json:"accion"`
 	Detalle string `json:"detalle,omitempty"`
 }

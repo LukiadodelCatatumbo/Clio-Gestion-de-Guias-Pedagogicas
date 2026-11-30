@@ -8,7 +8,6 @@ import { AccessibilityWidget } from "../common/AccessibilityWidget";
 export function DashboardShell({ children }) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   const toggleSidebar = useCallback(() => {
     if (typeof window !== "undefined" && window.innerWidth < 768) {
@@ -30,13 +29,8 @@ export function DashboardShell({ children }) {
   }, [toggleSidebar]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
-      <Header
-        onToggleSidebar={toggleSidebar}
-        isSearchOpen={isSearchOpen}
-        onOpenSearch={() => setIsSearchOpen(true)}
-        onCloseSearch={setIsSearchOpen}
-      />
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+      <Header onToggleSidebar={toggleSidebar} />
 
       <div className="flex flex-1 min-h-0 w-full">
         <Sidebar

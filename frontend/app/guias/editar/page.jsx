@@ -2,9 +2,9 @@
 
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2 } from "lucide-react";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { PageHeading } from "@/components/common/PageHeading";
+import { PantallaCargando } from "@/components/common/PantallaCargando";
 import { useToast } from "@/components/providers/ToastProvider";
 import { AsistenteGuia } from "@/components/app/AsistenteGuia";
 import { puedeEditar } from "@/components/app/accionesGuia";
@@ -17,7 +17,7 @@ import { editarGuia, obtenerGuia } from "@/src/services/api";
 // editar esta guía (mismo criterio de visibilidad del botón original).
 // Con export estático el identificador viaja por query string.
 function EditorGuia() {
-  const { sesion, permisos, config, catalogo, verificando } = useAuth();
+  const { sesion, sesionCargada, permisos, config, catalogo, verificando } = useAuth();
   const id = useSearchParams().get("id");
   const router = useRouter();
   const { toast } = useToast();
@@ -26,7 +26,7 @@ function EditorGuia() {
   const [noEncontrada, setNoEncontrada] = useState(false);
 
   useEffect(() => {
-    if (!sesion && !verificando) return;
+    if (!sesionCargada || (!sesion && !verificando)) return;
     if (!id) {
       setNoEncontrada(true);
       setCargando(false);
@@ -47,16 +47,21 @@ function EditorGuia() {
     return () => {
       vigente = false;
     };
-  }, [id, sesion, verificando]);
+  }, [id, sesionCargada, sesion, verificando]);
+
+  // Guard de sesión (cliente): sin sesión activa se desvía al login.
+  useEffect(() => {
+    if (sesionCargada && !verificando && !sesion) router.replace(appConfig.routes.login);
+  }, [sesionCargada, verificando, sesion, router]);
 
   useEffect(() => {
-    if (verificando || !sesion || cargando) return;
+    if (!sesionCargada || verificando || !sesion || cargando) return;
     if (noEncontrada || !guia || !puedeEditar(guia, permisos, sesion)) {
       router.replace(
         guia ? `/guias/detalle/?id=${guia.id}` : appConfig.routes.home,
       );
     }
-  }, [verificando, sesion, cargando, noEncontrada, guia, permisos, router]);
+  }, [sesionCargada, verificando, sesion, cargando, noEncontrada, guia, permisos, router]);
 
   const alGuardar = useCallback(
     async (datos) => {
@@ -71,13 +76,8 @@ function EditorGuia() {
     router.push(guia ? `/guias/detalle/?id=${guia.id}` : appConfig.routes.home);
   }, [guia, router]);
 
-  if (verificando || !sesion || cargando || !guia) {
-    return (
-      <div className="min-h-screen grid place-items-center bg-slate-50 dark:bg-slate-950">
-        <Loader2 className="size-8 animate-spin text-[#39A900]" aria-hidden="true" />
-        <span className="sr-only">Cargando la guía…</span>
-      </div>
-    );
+  if (!sesionCargada || verificando || !sesion || cargando || !guia) {
+    return <PantallaCargando mensaje="Cargando la guía…" />;
   }
 
   return (
@@ -106,14 +106,7 @@ function EditorGuia() {
 
 export default function EditarGuiaPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen grid place-items-center bg-slate-50 dark:bg-slate-950">
-          <Loader2 className="size-8 animate-spin text-[#39A900]" aria-hidden="true" />
-          <span className="sr-only">Cargando…</span>
-        </div>
-      }
-    >
+    <Suspense fallback={<PantallaCargando mensaje="Cargando…" />}>
       <EditorGuia />
     </Suspense>
   );

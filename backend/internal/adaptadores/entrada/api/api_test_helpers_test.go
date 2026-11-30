@@ -3,6 +3,7 @@ package api
 import (
 	"bytes"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -64,7 +65,9 @@ func nuevoServidorGenericoConDemo(t *testing.T, sesiones puertos.RepositorioSesi
 		Cuentas:      repoCuentas,
 		ConfiarProxy: confiarProxy,
 	})
-	return httptest.NewServer(EncabezadosSeguridad(Cors(nil)(LimiteCuerpo(TamanoMaximoCuerpo)(mux))))
+	servidor := httptest.NewServer(EncabezadosSeguridad(Cors(nil)(LimiteCuerpo(TamanoMaximoCuerpo)(mux))))
+	t.Cleanup(servidor.Close) // los tests no necesitan defer srv.Close()
+	return servidor
 }
 
 func login(t *testing.T, servidor *httptest.Server, usuario string) string {
@@ -114,17 +117,68 @@ func loginConXFF(t *testing.T, servidor *httptest.Server, usuario, clave, xff st
 	return respuesta.StatusCode
 }
 
+// guiaBorrador arma una guía de borrador válida para el catálogo ADSO.
+// Los tests no dependen del catálogo en sí: solo necesitan un tema válido,
+// así que ningún literal queda acoplado a cambios del catálogo.
+func guiaBorrador(tema, autor string) dominio.Guia {
+	return dominio.Guia{
+		Titulo:   tema,
+		Programa: "Análisis y Desarrollo de Software (ADSO)",
+		Estado:   dominio.EstadoBorrador,
+		Autor:    autor,
+	}
+}
+
+// guiaRedes arma la edición de pg-3 (Redes y Conectividad, de jpalacios),
+// que varios tests de permisos usan como blanco.
+func guiaRedes(estado string) dominio.Guia {
+	return dominio.Guia{
+		Titulo:   "Redes y Conectividad",
+		Programa: "Técnico en Sistemas",
+		Estado:   estado,
+		Autor:    "jpalacios",
+	}
+}
+
+// crearGuia hace POST /api/paginas con una guía de borrador del catálogo y
+// falla si el servidor no responde 201.
+func crearGuia(t *testing.T, servidor *httptest.Server, token, tema, autor string) {
+	t.Helper()
+	if codigo := peticion(t, servidor, http.MethodPost, "/api/paginas", token, guiaBorrador(tema, autor)); codigo != http.StatusCreated {
+		t.Fatalf("crear %q: esperaba 201, got %d", tema, codigo)
+	}
+}
+
+// enteroDe extrae un número de un envelope JSON decodificado (los números
+// llegan como float64 desde el decodificador genérico).
+func enteroDe(envelope map[string]any, clave string) int {
+	return int(envelope[clave].(float64))
+}
+
 // peticion ejecuta una petición autenticada y devuelve el código de estado.
 func peticion(t *testing.T, servidor *httptest.Server, metodo, ruta, token string, cuerpo any) int {
 	t.Helper()
-	var lector *bytes.Reader
+	codigo, _ := peticionCuerpo(t, servidor, metodo, ruta, token, cuerpo)
+	return codigo
+}
+
+// peticionCuerpo ejecuta una petición autenticada (cuerpo serializable con
+// json.Marshal) y devuelve el código junto con el cuerpo crudo de la
+// respuesta, para asserts sobre el JSON exacto.
+func peticionCuerpo(t *testing.T, servidor *httptest.Server, metodo, ruta, token string, cuerpo any) (int, []byte) {
+	t.Helper()
+	var datos []byte
 	if cuerpo != nil {
-		data, _ := json.Marshal(cuerpo)
-		lector = bytes.NewReader(data)
-	} else {
-		lector = bytes.NewReader(nil)
+		datos, _ = json.Marshal(cuerpo)
 	}
-	request, _ := http.NewRequest(metodo, servidor.URL+ruta, lector)
+	return peticionCruda(t, servidor, metodo, ruta, token, datos)
+}
+
+// peticionCruda ejecuta una petición autenticada con un cuerpo JSON ya
+// serializado (útil para nulls explícitos y cuerpos gigantes).
+func peticionCruda(t *testing.T, servidor *httptest.Server, metodo, ruta, token string, cuerpo []byte) (int, []byte) {
+	t.Helper()
+	request, _ := http.NewRequest(metodo, servidor.URL+ruta, bytes.NewReader(cuerpo))
 	request.Header.Set("Content-Type", "application/json")
 	if token != "" {
 		request.Header.Set("Authorization", "Bearer "+token)
@@ -134,27 +188,17 @@ func peticion(t *testing.T, servidor *httptest.Server, metodo, ruta, token strin
 		t.Fatalf("%s %s: %v", metodo, ruta, err)
 	}
 	defer respuesta.Body.Close()
-	return respuesta.StatusCode
+	datos, err := io.ReadAll(respuesta.Body)
+	if err != nil {
+		t.Fatalf("%s %s: leer cuerpo: %v", metodo, ruta, err)
+	}
+	return respuesta.StatusCode, datos
 }
 
 // estadoDe hace GET /api/paginas/{id} y devuelve el estado.
 func estadoDe(t *testing.T, servidor *httptest.Server, id string) string {
 	t.Helper()
 	return obtenerJSON(t, servidor, "/api/paginas/"+id, "")["estado"].(string)
-}
-
-// httpPostJSON envía un cuerpo JSON crudo autenticado y devuelve el código.
-func httpPostJSON(t *testing.T, servidor *httptest.Server, ruta, token, cuerpo string) (int, error) {
-	t.Helper()
-	request, _ := http.NewRequest(http.MethodPost, servidor.URL+ruta, bytes.NewReader([]byte(cuerpo)))
-	request.Header.Set("Content-Type", "application/json")
-	request.Header.Set("Authorization", "Bearer "+token)
-	respuesta, err := http.DefaultClient.Do(request)
-	if err != nil {
-		return 0, err
-	}
-	defer respuesta.Body.Close()
-	return respuesta.StatusCode, nil
 }
 
 func paginaInhabilitada(t *testing.T, servidor *httptest.Server, id string) bool {

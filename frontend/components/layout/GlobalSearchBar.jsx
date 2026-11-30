@@ -82,9 +82,106 @@ function normalizeSpotlightItem(item, idx) {
   };
 }
 
+/**
+ * Fila de resultado del listbox. Recibe su índice global ya calculado (el
+ * mismo que gobierna el teclado y aria-activedescendant), nunca uno propio.
+ */
+function ResultRow({ fila, isActive, query, onSelect, onHover, onRemoveRecent }) {
+  const { item, indice, allowRemoveRecent } = fila;
+  const catCfg = SEARCH_CATEGORIES[item.category] || SEARCH_CATEGORIES.module;
+  const CatIcon = catCfg.Icon;
+
+  return (
+    <div className="group flex items-center gap-1 mx-1.5">
+      <button
+        type="button"
+        id={`global-search-option-${indice}`}
+        role="option"
+        aria-selected={isActive}
+        onMouseEnter={() => onHover(indice)}
+        onClick={() => onSelect(item)}
+        className={`flex flex-1 items-center justify-between gap-3 py-2 px-3 rounded-xl text-left cursor-pointer transition-colors duration-150 ${
+          isActive
+            ? "bg-slate-100/90 dark:bg-slate-800/90 text-slate-900 dark:text-white ring-1 ring-slate-200/90 dark:ring-slate-700/80"
+            : "hover:bg-slate-50/80 dark:hover:bg-slate-800/40 text-slate-800 dark:text-slate-100"
+        }`}
+      >
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <div
+            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors duration-150 ${
+              isActive
+                ? "bg-[#39A900]/15 text-[#39A900] dark:bg-[#39A900]/25 dark:text-emerald-300 border border-[#39A900]/30"
+                : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-slate-700/60"
+            }`}
+          >
+            <CatIcon className="w-4 h-4" strokeWidth={1.65} aria-hidden="true" />
+          </div>
+
+          <div className="flex flex-col min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="text-[0.8125rem] font-semibold text-slate-900 dark:text-white truncate leading-snug">
+                <HighlightText text={item.title} query={query} />
+              </span>
+              {item.code && (
+                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[0.625rem] font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 shrink-0">
+                  <HighlightText text={item.code} query={query} />
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-1.5 text-[0.6875rem] text-slate-500 dark:text-slate-400 truncate mt-0.5 leading-tight">
+              <span
+                className={`inline-flex items-center px-1.5 py-0 rounded text-[0.625rem] font-semibold border shrink-0 ${catCfg.badgeClass}`}
+              >
+                <HighlightText text={item.originLabel} query={query} />
+              </span>
+              {item.secondaryMeta && (
+                <>
+                  <span className="text-slate-300 dark:text-slate-600">•</span>
+                  <span className="font-medium text-slate-600 dark:text-slate-300 shrink-0">
+                    {item.secondaryMeta}
+                  </span>
+                </>
+              )}
+              <span className="text-slate-300 dark:text-slate-600">•</span>
+              <span className="truncate text-slate-500 dark:text-slate-400">
+                <HighlightText text={item.subtitle} query={query} />
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div
+          className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[0.625rem] font-semibold transition-opacity duration-150 ${
+            isActive
+              ? "text-[#39A900] dark:text-emerald-400 opacity-100"
+              : "text-slate-400 dark:text-slate-500 opacity-0 group-hover:opacity-100"
+          }`}
+        >
+          {isActive ? (
+            <CornerDownLeft className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
+          ) : (
+            <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+          )}
+        </div>
+      </button>
+
+      {allowRemoveRecent && (
+        <button
+          type="button"
+          aria-label={`Eliminar ${item.title} de búsquedas recientes`}
+          onClick={() => onRemoveRecent(item.id)}
+          className="p-1 rounded-md text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-200/60 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+          title="Quitar del historial"
+        >
+          <X className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function GlobalSearchBar({
-  isOpen: externalOpen,
-  onClose: externalOnClose,
   placeholder = "Buscar guías, módulos y acciones…",
 }) {
   const router = useRouter();
@@ -96,33 +193,19 @@ export function GlobalSearchBar({
     return raw.map((it, idx) => normalizeSpotlightItem(it, idx));
   }, []);
 
-  const [internalOpen, setInternalOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
   const [activeIndex, setActiveIndex] = useState(0);
   // El historial arranca vacío: solo registra selecciones reales del usuario.
   const [recentIds, setRecentIds] = useState([]);
 
-  const isOpen = externalOpen !== undefined ? Boolean(externalOpen || internalOpen) : internalOpen;
-
   const openSearch = useCallback(() => {
-    setInternalOpen(true);
+    setIsOpen(true);
     setActiveIndex(0);
   }, []);
 
-  const closeSearch = useCallback(() => {
-    setInternalOpen(false);
-    externalOnClose?.(false);
-  }, [externalOnClose]);
-
-  useEffect(() => {
-    if (externalOpen) {
-      setInternalOpen(true);
-      if (inputRef.current) {
-        inputRef.current.focus();
-      }
-    }
-  }, [externalOpen]);
+  const closeSearch = useCallback(() => setIsOpen(false), []);
 
   const recentSearches = useMemo(
     () =>
@@ -162,19 +245,46 @@ export function GlobalSearchBar({
     return Array.from(map.values());
   }, [filteredResults]);
 
-  const navigableItems = useMemo(() => {
-    const hasQuery = query.trim().length > 0;
-    if (!hasQuery) {
-      const recents = activeCategory === "all"
-        ? recentSearches
-        : recentSearches.filter((it) => it.category === activeCategory);
-      const shortcuts = activeCategory === "all"
-        ? recommendedShortcuts
-        : recommendedShortcuts.filter((it) => it.category === activeCategory);
-      return [...recents, ...shortcuts];
+  const hasActiveQuery = query.trim().length > 0;
+
+  // Filas visibles en un único array plano: el índice dentro de este array es
+  // EL índice de navegación (teclado y aria-activedescendant quedan
+  // sincronizados por construcción, sin contadores mutables en el render).
+  const enCategoria = useCallback(
+    (it) => activeCategory === "all" || it.category === activeCategory,
+    [activeCategory],
+  );
+
+  const filasPlanas = useMemo(() => {
+    const filas = [];
+    const empujar = (item, seccion, allowRemoveRecent) =>
+      filas.push({ item, seccion, allowRemoveRecent, indice: filas.length });
+    if (hasActiveQuery) {
+      for (const grupo of groups) {
+        for (const item of grupo.items) empujar(item, "group", false);
+      }
+    } else {
+      for (const item of recentSearches.filter(enCategoria)) empujar(item, "recent", true);
+      for (const item of recommendedShortcuts.filter(enCategoria)) empujar(item, "shortcut", false);
     }
-    return groups.flatMap((g) => g.items);
-  }, [query, activeCategory, recentSearches, recommendedShortcuts, groups]);
+    return filas;
+  }, [hasActiveQuery, groups, recentSearches, recommendedShortcuts, enCategoria]);
+
+  // Una sola fuente de verdad para la navegación por teclado.
+  const navigableItems = useMemo(() => filasPlanas.map((f) => f.item), [filasPlanas]);
+
+  // Secciones para el render: mismas filas, agrupadas por su origen.
+  const recientesVisibles = filasPlanas.filter((f) => f.seccion === "recent");
+  const atajosVisibles = filasPlanas.filter((f) => f.seccion === "shortcut");
+  const gruposVisibles = useMemo(
+    () =>
+      CATEGORY_ORDER.map((categoria) => ({
+        categoria,
+        label: SEARCH_CATEGORIES[categoria].label,
+        filas: filasPlanas.filter((f) => f.seccion === "group" && f.item.category === categoria),
+      })).filter((g) => g.filas.length > 0),
+    [filasPlanas],
+  );
 
   const handleSelect = useCallback(
     (item) => {
@@ -273,105 +383,6 @@ export function GlobalSearchBar({
       Icon: SEARCH_CATEGORIES[catKey].Icon,
     })),
   ];
-
-  const hasActiveQuery = query.trim().length > 0;
-  let runningFlatIndex = 0;
-
-  const renderResultRow = (item, keyPrefix, allowRemoveRecent = false) => {
-    const currentIndex = runningFlatIndex++;
-    const isActive = activeIndex === currentIndex;
-    const catCfg = SEARCH_CATEGORIES[item.category] || SEARCH_CATEGORIES.module;
-    const CatIcon = catCfg.Icon;
-
-    return (
-      <div key={`${keyPrefix}-${item.id}`} className="group flex items-center gap-1 mx-1.5">
-        <button
-          type="button"
-          id={`global-search-option-${currentIndex}`}
-          role="option"
-          aria-selected={isActive}
-          onMouseEnter={() => setActiveIndex(currentIndex)}
-          onClick={() => handleSelect(item)}
-          className={`flex flex-1 items-center justify-between gap-3 py-2 px-3 rounded-xl text-left cursor-pointer transition-colors duration-150 ${
-            isActive
-              ? "bg-slate-100/90 dark:bg-slate-800/90 text-slate-900 dark:text-white ring-1 ring-slate-200/90 dark:ring-slate-700/80"
-              : "hover:bg-slate-50/80 dark:hover:bg-slate-800/40 text-slate-800 dark:text-slate-100"
-          }`}
-        >
-          <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div
-              className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors duration-150 ${
-                isActive
-                  ? "bg-[#39A900]/15 text-[#39A900] dark:bg-[#39A900]/25 dark:text-emerald-300 border border-[#39A900]/30"
-                  : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-slate-700/60"
-              }`}
-            >
-              <CatIcon className="w-4 h-4" strokeWidth={1.65} aria-hidden="true" />
-            </div>
-
-            <div className="flex flex-col min-w-0 flex-1">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <span className="text-[0.8125rem] font-semibold text-slate-900 dark:text-white truncate leading-snug">
-                  <HighlightText text={item.title} query={query} />
-                </span>
-                {item.code && (
-                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[0.625rem] font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 shrink-0">
-                    <HighlightText text={item.code} query={query} />
-                  </span>
-                )}
-              </div>
-
-              <div className="flex items-center gap-1.5 text-[0.6875rem] text-slate-500 dark:text-slate-400 truncate mt-0.5 leading-tight">
-                <span
-                  className={`inline-flex items-center px-1.5 py-0 rounded text-[0.625rem] font-semibold border shrink-0 ${catCfg.badgeClass}`}
-                >
-                  <HighlightText text={item.originLabel} query={query} />
-                </span>
-                {item.secondaryMeta && (
-                  <>
-                    <span className="text-slate-300 dark:text-slate-600">•</span>
-                    <span className="font-medium text-slate-600 dark:text-slate-300 shrink-0">
-                      {item.secondaryMeta}
-                    </span>
-                  </>
-                )}
-                <span className="text-slate-300 dark:text-slate-600">•</span>
-                <span className="truncate text-slate-500 dark:text-slate-400">
-                  <HighlightText text={item.subtitle} query={query} />
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div
-            className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[0.625rem] font-semibold transition-opacity duration-150 ${
-              isActive
-                ? "text-[#39A900] dark:text-emerald-400 opacity-100"
-                : "text-slate-400 dark:text-slate-500 opacity-0 group-hover:opacity-100"
-            }`}
-          >
-            {isActive ? (
-              <CornerDownLeft className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
-            ) : (
-              <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-            )}
-          </div>
-        </button>
-
-        {allowRemoveRecent && (
-          <button
-            type="button"
-            aria-label={`Eliminar ${item.title} de búsquedas recientes`}
-            onClick={() => handleRemoveRecent(item.id)}
-            className="p-1 rounded-md text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-200/60 dark:hover:bg-slate-700 transition-colors cursor-pointer"
-            title="Quitar del historial"
-          >
-            <X className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-          </button>
-        )}
-      </div>
-    );
-  };
 
   return (
     <div
@@ -529,9 +540,7 @@ export function GlobalSearchBar({
           <div className="max-h-[58vh] sm:max-h-[360px] overflow-y-auto py-1.5 custom-scrollbar">
             {!hasActiveQuery ? (
               <div className="space-y-2">
-                {recentSearches.filter(
-                  (it) => activeCategory === "all" || it.category === activeCategory
-                ).length > 0 && (
+                {recientesVisibles.length > 0 && (
                   <div>
                     <div className="flex items-center justify-between px-3.5 py-1">
                       <span className="inline-flex items-center gap-1.5 text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
@@ -540,41 +549,69 @@ export function GlobalSearchBar({
                       </span>
                     </div>
                     <div className="space-y-0.5">
-                      {recentSearches
-                        .filter((it) => activeCategory === "all" || it.category === activeCategory)
-                        .map((item) => renderResultRow(item, "recent", true))}
+                      {recientesVisibles.map((fila) => (
+                        <ResultRow
+                          key={`recent-${fila.item.id}`}
+                          fila={fila}
+                          isActive={activeIndex === fila.indice}
+                          query={query}
+                          onSelect={handleSelect}
+                          onHover={setActiveIndex}
+                          onRemoveRecent={handleRemoveRecent}
+                        />
+                      ))}
                     </div>
                   </div>
                 )}
 
-                <div>
-                  <div className="flex items-center justify-between px-3.5 py-1">
-                    <span className="inline-flex items-center gap-1.5 text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                      <Sparkles className="w-3 h-3 text-[#39A900]" strokeWidth={1.75} aria-hidden="true" />
-                      <span>Accesos directos recomendados</span>
-                    </span>
-                  </div>
-                  <div className="space-y-0.5">
-                    {recommendedShortcuts
-                      .filter((it) => activeCategory === "all" || it.category === activeCategory)
-                      .map((item) => renderResultRow(item, "shortcut", false))}
-                  </div>
-                </div>
-              </div>
-            ) : groups.length > 0 ? (
-              <div className="space-y-2">
-                {groups.map((group) => (
-                  <div key={group.category}>
+                {atajosVisibles.length > 0 && (
+                  <div>
                     <div className="flex items-center justify-between px-3.5 py-1">
-                      <span className="text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                        {group.label}
-                      </span>
-                      <span className="text-[0.625rem] font-medium text-slate-400 dark:text-slate-500">
-                        {group.items.length}
+                      <span className="inline-flex items-center gap-1.5 text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                        <Sparkles className="w-3 h-3 text-[#39A900]" strokeWidth={1.75} aria-hidden="true" />
+                        <span>Accesos directos recomendados</span>
                       </span>
                     </div>
                     <div className="space-y-0.5">
-                      {group.items.map((item) => renderResultRow(item, "group", false))}
+                      {atajosVisibles.map((fila) => (
+                        <ResultRow
+                          key={`shortcut-${fila.item.id}`}
+                          fila={fila}
+                          isActive={activeIndex === fila.indice}
+                          query={query}
+                          onSelect={handleSelect}
+                          onHover={setActiveIndex}
+                          onRemoveRecent={handleRemoveRecent}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : gruposVisibles.length > 0 ? (
+              <div className="space-y-2">
+                {gruposVisibles.map(({ categoria, label, filas }) => (
+                  <div key={categoria}>
+                    <div className="flex items-center justify-between px-3.5 py-1">
+                      <span className="text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                        {label}
+                      </span>
+                      <span className="text-[0.625rem] font-medium text-slate-400 dark:text-slate-500">
+                        {filas.length}
+                      </span>
+                    </div>
+                    <div className="space-y-0.5">
+                      {filas.map((fila) => (
+                        <ResultRow
+                          key={`group-${fila.item.id}`}
+                          fila={fila}
+                          isActive={activeIndex === fila.indice}
+                          query={query}
+                          onSelect={handleSelect}
+                          onHover={setActiveIndex}
+                          onRemoveRecent={handleRemoveRecent}
+                        />
+                      ))}
                     </div>
                   </div>
                 ))}

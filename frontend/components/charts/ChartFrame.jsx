@@ -27,9 +27,6 @@ import {
  * @param {string} [props.errorMessage]
  * @param {string} [props.ariaLabel]
  * @param {React.ReactNode} [props.actions]
- * @param {boolean} [props.interactive] cuando el área de dibujo contiene controles
- *   (zoom, paneo) deja de exponerse como imagen y pasa a grupo etiquetado, para
- *   que los descendientes interactivos no queden ocultos al lector de pantalla.
  * @param {React.ReactNode} [props.dataTable] tabla accesible de valores
  * @param {React.ReactNode} [props.footer]
  * @param {React.ReactNode} [props.children] gráfica (área de dibujo)
@@ -45,7 +42,6 @@ export default function ChartFrame({
   errorMessage,
   ariaLabel,
   actions = null,
-  interactive = false,
   dataTable = null,
   footer = null,
   className = "",
@@ -107,11 +103,7 @@ export default function ChartFrame({
             {stateMessage}
           </p>
         ) : (
-          <div
-            role={interactive ? "group" : "img"}
-            aria-label={plotLabel}
-            className="h-full w-full"
-          >
+          <div role="img" aria-label={plotLabel} className="h-full w-full">
             {children}
           </div>
         )}

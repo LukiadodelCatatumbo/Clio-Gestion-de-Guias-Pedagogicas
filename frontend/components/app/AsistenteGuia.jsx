@@ -16,7 +16,7 @@ import { VistaPreviaGuia } from "./VistaPreviaGuia";
  * /api/config y el instructor puede agregar más) y una vista previa con la
  * guía armada, donde elige guardarla como borrador o enviarla a revisión.
  *
- * Vistas de página completa (rutas /guias/nueva y /guias/[id]/editar):
+ * Vistas de página completa (rutas /guias/nueva y /guias/editar/?id=…):
  * la navegación de pasos vive en esta vista y el guardado delega en
  * onGuardar(datos) — el payload conserva el contrato REST intacto.
  */
@@ -28,8 +28,15 @@ export function AsistenteGuia({
   onGuardar,
   onCerrar,
 }) {
-  const momentosBase = config.momentos?.length ? config.momentos : [];
-  const nombresBase = new Set(momentosBase.map((m) => m.nombre));
+  // Derivados del catálogo: recomputados solo si /api/config cambia.
+  const momentosBase = useMemo(
+    () => (config.momentos?.length ? config.momentos : []),
+    [config.momentos],
+  );
+  const nombresBase = useMemo(
+    () => new Set(momentosBase.map((m) => m.nombre)),
+    [momentosBase],
+  );
   const [paso, setPaso] = useState(0);
   const [error, setError] = useState("");
   const [guardando, setGuardando] = useState(false);

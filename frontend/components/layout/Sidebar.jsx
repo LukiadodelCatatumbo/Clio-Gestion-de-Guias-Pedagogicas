@@ -14,6 +14,220 @@ function matchesHref(pathname, href) {
   return normaliza(pathname) === normaliza(href);
 }
 
+// Estados visuales compartidos por los ítems del nav: un solo lugar define
+// qué significa activo/inactivo en cada modo (recogido 48px / expandido 256px).
+const estadoItemColapsado = (activo) =>
+  activo
+    ? "bg-[#39A900] text-white shadow-sm font-bold"
+    : "text-slate-600 dark:text-slate-300 hover:bg-[#39A900] hover:text-white dark:hover:bg-[#39A900] dark:hover:text-white hover:shadow-xs";
+const estadoItemExpandido = (activo) =>
+  activo
+    ? "bg-[#39A900] text-white font-bold shadow-xs hover:bg-[#329600]"
+    : "text-slate-700 dark:text-slate-300 hover:text-[#39A900] dark:hover:text-emerald-400 hover:bg-emerald-50/60 dark:hover:bg-slate-800/80";
+const estadoIconoColapsado = (activo) => (activo ? "text-white" : "text-current");
+const estadoIconoExpandido = (activo) =>
+  activo
+    ? "text-white"
+    : "text-slate-500 dark:text-slate-400 group-hover/menuItem:text-[#39A900] dark:group-hover/menuItem:text-emerald-400";
+
+/** Título de sección en modo expandido; separador con title en modo recogido. */
+function EtiquetaSeccion({ categoria, collapsed }) {
+  if (!categoria) return null;
+  if (collapsed) {
+    return (
+      <div className="w-full flex items-center justify-center my-1.5 py-0.5" title={categoria}>
+        <div className="w-5 h-px bg-slate-200 dark:bg-slate-800 rounded-full" />
+      </div>
+    );
+  }
+  return (
+    <div className="px-3 pt-3.5 pb-1">
+      <p className="nav-section-label text-[0.625rem] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
+        {categoria}
+      </p>
+    </div>
+  );
+}
+
+/** Ítem sin submenú: icono cuadrado en modo recogido, fila completa en expandido. */
+function EnlaceSimple({ item, isActive, collapsed, onCloseMobile }) {
+  const Icon = item.icon;
+  if (collapsed) {
+    return (
+      <Link
+        href={item.href || "/dashboard"}
+        data-tip={item.label}
+        data-active={isActive}
+        aria-label={item.label}
+        className={`size-9 rounded-xl flex items-center justify-center nav-item nav-item-collapsed nav-tip cursor-pointer select-none outline-none group/singleBtn shadow-2xs ${estadoItemColapsado(isActive)}`}
+      >
+        <Icon
+          className={`size-4 shrink-0 nav-icon ${estadoIconoColapsado(isActive)}`}
+          aria-hidden="true"
+        />
+      </Link>
+    );
+  }
+  return (
+    <div className="px-1 py-0.5">
+      <Link
+        href={item.href || "/dashboard"}
+        data-active={isActive}
+        onClick={onCloseMobile}
+        className={`group/menuItem flex items-center gap-2.5 text-xs font-semibold px-3 py-2.5 min-h-[44px] md:min-h-0 md:h-10 rounded-xl nav-item cursor-pointer w-full select-none ${estadoItemExpandido(isActive)}`}
+      >
+        <Icon
+          className={`size-4 shrink-0 nav-icon ${estadoIconoExpandido(isActive)}`}
+          aria-hidden="true"
+        />
+        <span className="truncate nav-label">{item.label}</span>
+      </Link>
+    </div>
+  );
+}
+
+/**
+ * Ítem con submenú en modo recogido: botón size-9 con popover flotante hacia
+ * la derecha (NavCollapsedMenu del estándar). Cierra con Escape o clic fuera
+ * (manejado por el nav padre).
+ */
+function MenuColapsado({ item, childActive, isPopoverOpen, onToggle, pathname }) {
+  const Icon = item.icon;
+  return (
+    <div className="relative flex items-center justify-center">
+      <button
+        type="button"
+        data-tip={item.label}
+        data-active={childActive}
+        aria-label={item.label}
+        aria-expanded={isPopoverOpen}
+        onClick={onToggle}
+        className={`size-9 rounded-xl flex items-center justify-center nav-item nav-item-collapsed nav-tip cursor-pointer select-none outline-none relative group/collapsedBtn shadow-2xs ${estadoItemColapsado(childActive)}`}
+      >
+        <Icon
+          className={`size-4 shrink-0 nav-icon ${estadoIconoColapsado(childActive)}`}
+          aria-hidden="true"
+        />
+        {childActive && (
+          <span className="absolute top-1 right-1 size-1.5 rounded-full bg-white ring-1 ring-[#39A900]" />
+        )}
+      </button>
+
+      {isPopoverOpen && (
+        <div
+          role="menu"
+          aria-label={`Submenú de ${item.label}`}
+          className="absolute left-full top-0 ml-3 min-w-[210px] p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xl z-50 animate-scale-in font-sans"
+        >
+          <div className="px-2.5 py-1.5 text-[0.625rem] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800/80 mb-1">
+            {item.label}
+          </div>
+          <div className="space-y-0.5">
+            {item.children.map((ch) => {
+              const ChildIcon = ch.icon;
+              const activo = matchesHref(pathname, ch.href);
+              return (
+                <Link
+                  key={ch.href}
+                  href={ch.href}
+                  role="menuitem"
+                  onClick={onToggle}
+                  className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold cursor-pointer select-none nav-popover-item outline-none ${
+                    activo
+                      ? "bg-[#39A900] text-white font-bold shadow-xs"
+                      : "text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-slate-800 hover:text-[#39A900] dark:hover:text-emerald-400"
+                  }`}
+                >
+                  {ChildIcon && (
+                    <ChildIcon
+                      className={`size-4 shrink-0 ${activo ? "text-white" : "text-slate-400 dark:text-slate-500"}`}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="truncate">{ch.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Ítem con submenú en modo expandido: acordeón con rotación de ChevronRight
+ * y panel colapsable animado por la clase nav-collapsible de globals.css.
+ */
+function AcordeonItem({ item, childActive, isExpanded, onToggle, pathname, onCloseMobile }) {
+  const Icon = item.icon;
+  return (
+    <div className="px-1 py-0.5">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={isExpanded}
+        data-active={childActive}
+        className={`group/menuItem w-full flex items-center justify-between gap-2 text-xs font-semibold px-3 py-2.5 min-h-[44px] md:min-h-0 md:h-10 rounded-xl nav-item cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39A900] ${estadoItemExpandido(childActive)}`}
+      >
+        <span className="flex items-center gap-2.5 min-w-0">
+          <Icon
+            className={`size-4 shrink-0 nav-icon ${estadoIconoExpandido(childActive)}`}
+            aria-hidden="true"
+          />
+          <span className="truncate nav-label">{item.label}</span>
+        </span>
+        <ChevronRight
+          className={`size-3.5 shrink-0 transition-transform duration-200 ${
+            isExpanded ? "rotate-90" : "rotate-0"
+          } ${
+            childActive
+              ? "text-white"
+              : "text-slate-400 dark:text-slate-500 group-hover/menuItem:text-[#39A900] dark:group-hover/menuItem:text-emerald-400"
+          }`}
+          aria-hidden="true"
+        />
+      </button>
+
+      <div className="nav-collapsible" data-open={isExpanded} aria-hidden={!isExpanded}>
+        <div>
+          <div className="ml-3 mr-0 my-1 border-l-2 border-slate-200 dark:border-slate-700/80 pl-2 pr-0 space-y-0.5">
+            {item.children.map((ch, chIdx) => {
+              const ChildIcon = ch.icon;
+              const activo = matchesHref(pathname, ch.href);
+              return (
+                <Link
+                  key={ch.href}
+                  href={ch.href}
+                  tabIndex={isExpanded ? 0 : -1}
+                  data-active={activo}
+                  style={{ "--i": chIdx }}
+                  onClick={onCloseMobile}
+                  className={`group/sub flex items-center gap-2.5 px-3 py-2 min-h-[44px] md:min-h-[34px] rounded-lg text-xs font-medium nav-item nav-child select-none ${
+                    activo
+                      ? "bg-[#39A900] text-white font-bold shadow-xs hover:bg-[#329600]"
+                      : "text-slate-600 dark:text-slate-400 hover:text-[#39A900] dark:hover:text-emerald-400 hover:bg-emerald-50/70 dark:hover:bg-slate-800"
+                  }`}
+                >
+                  <ChildIcon
+                    className={`size-3.5 shrink-0 nav-icon ${
+                      activo
+                        ? "text-white"
+                        : "text-slate-400 dark:text-slate-500 group-hover/sub:text-[#39A900] dark:group-hover/sub:text-emerald-400"
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate nav-label">{ch.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Sidebar({ isCollapsed, isMobileOpen, onCloseMobile }) {
   const pathname = usePathname();
   const groups = useMemo(() => navigationConfig.sidebarGroups || [], []);
@@ -72,79 +286,21 @@ export function Sidebar({ isCollapsed, isMobileOpen, onCloseMobile }) {
           key={gIdx}
           className={collapsedMode ? "w-full flex flex-col items-center space-y-1.5" : "w-full space-y-0.5"}
         >
-          {/* Etiqueta de sección (expandida como título, colapsada como separador w-5 h-px) */}
-          {group.category && (
-            collapsedMode ? (
-              <div
-                className="w-full flex items-center justify-center my-1.5 py-0.5"
-                title={group.category}
-              >
-                <div className="w-5 h-px bg-slate-200 dark:bg-slate-800 rounded-full" />
-              </div>
-            ) : (
-              <div className="px-3 pt-3.5 pb-1">
-                <p className="nav-section-label text-[0.625rem] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                  {group.category}
-                </p>
-              </div>
-            )
-          )}
+          <EtiquetaSeccion categoria={group.category} collapsed={collapsedMode} />
 
           <div className={collapsedMode ? "w-full flex flex-col items-center space-y-1.5" : "space-y-0.5"}>
             {group.items.map((item) => {
-              const Icon = item.icon;
               const hasChildren = Array.isArray(item.children) && item.children.length > 0;
 
               if (!hasChildren) {
-                const isActive = matchesHref(pathname, item.href);
-
-                if (collapsedMode) {
-                  return (
-                    <Link
-                      key={item.href || item.label}
-                      href={item.href || "/dashboard"}
-                      data-tip={item.label}
-                      data-active={isActive}
-                      aria-label={item.label}
-                      className={`size-9 rounded-xl flex items-center justify-center nav-item nav-item-collapsed nav-tip cursor-pointer select-none outline-none group/singleBtn shadow-2xs ${
-                        isActive
-                          ? "bg-[#39A900] text-white shadow-sm font-bold"
-                          : "text-slate-600 dark:text-slate-300 hover:bg-[#39A900] hover:text-white dark:hover:bg-[#39A900] dark:hover:text-white hover:shadow-xs"
-                      }`}
-                    >
-                      <Icon
-                        className={`size-4 shrink-0 nav-icon ${
-                          isActive ? "text-white" : "text-current"
-                        }`}
-                        aria-hidden="true"
-                      />
-                    </Link>
-                  );
-                }
-
                 return (
-                  <div key={item.href || item.label} className="px-1 py-0.5">
-                    <Link
-                      href={item.href || "/dashboard"}
-                      data-active={isActive}
-                      onClick={onCloseMobile}
-                      className={`group/menuItem flex items-center gap-2.5 text-xs font-semibold px-3 py-2.5 min-h-[44px] md:min-h-0 md:h-10 rounded-xl nav-item cursor-pointer w-full select-none ${
-                        isActive
-                          ? "bg-[#39A900] text-white font-bold shadow-xs hover:bg-[#329600]"
-                          : "text-slate-700 dark:text-slate-300 hover:text-[#39A900] dark:hover:text-emerald-400 hover:bg-emerald-50/60 dark:hover:bg-slate-800/80"
-                      }`}
-                    >
-                      <Icon
-                        className={`size-4 shrink-0 nav-icon ${
-                          isActive
-                            ? "text-white"
-                            : "text-slate-500 dark:text-slate-400 group-hover/menuItem:text-[#39A900] dark:group-hover/menuItem:text-emerald-400"
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <span className="truncate nav-label">{item.label}</span>
-                    </Link>
-                  </div>
+                  <EnlaceSimple
+                    key={item.href || item.label}
+                    item={item}
+                    isActive={matchesHref(pathname, item.href)}
+                    collapsed={collapsedMode}
+                    onCloseMobile={onCloseMobile}
+                  />
                 );
               }
 
@@ -152,157 +308,31 @@ export function Sidebar({ isCollapsed, isMobileOpen, onCloseMobile }) {
               const isExpanded = Boolean(openGroups[item.label]);
               const isPopoverOpen = collapsedPopover === item.label;
 
-              // MODO RECOGIDO (48px): Botón size-9 con menú desplegable flotante hacia la derecha (NavCollapsedMenu)
               if (collapsedMode) {
                 return (
-                  <div key={item.label} className="relative flex items-center justify-center">
-                    <button
-                      type="button"
-                      data-tip={item.label}
-                      data-active={childActive}
-                      aria-label={item.label}
-                      aria-expanded={isPopoverOpen}
-                      onClick={() =>
-                        setCollapsedPopover((prev) => (prev === item.label ? null : item.label))
-                      }
-                      className={`size-9 rounded-xl flex items-center justify-center nav-item nav-item-collapsed nav-tip cursor-pointer select-none outline-none relative group/collapsedBtn shadow-2xs ${
-                        childActive
-                          ? "bg-[#39A900] text-white shadow-sm font-bold"
-                          : "text-slate-600 dark:text-slate-300 hover:bg-[#39A900] hover:text-white dark:hover:bg-[#39A900] dark:hover:text-white hover:shadow-xs"
-                      }`}
-                    >
-                      <Icon
-                        className={`size-4 shrink-0 nav-icon ${
-                          childActive ? "text-white" : "text-current"
-                        }`}
-                        aria-hidden="true"
-                      />
-                      {childActive && (
-                        <span className="absolute top-1 right-1 size-1.5 rounded-full bg-white ring-1 ring-[#39A900]" />
-                      )}
-                    </button>
-
-                    {isPopoverOpen && (
-                      <div
-                        role="menu"
-                        aria-label={`Submenú de ${item.label}`}
-                        className="absolute left-full top-0 ml-3 min-w-[210px] p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xl z-50 animate-scale-in font-sans"
-                      >
-                        <div className="px-2.5 py-1.5 text-[0.625rem] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800/80 mb-1">
-                          {item.label}
-                        </div>
-                        <div className="space-y-0.5">
-                          {item.children.map((ch) => {
-                            const ChildIcon = ch.icon;
-                            const isChildActive =
-                              matchesHref(pathname, ch.href) && !ch.href.includes("?tab=");
-                            return (
-                              <Link
-                                key={ch.href}
-                                href={ch.href}
-                                role="menuitem"
-                                onClick={() => setCollapsedPopover(null)}
-                                className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold cursor-pointer select-none nav-popover-item outline-none ${
-                                  isChildActive
-                                    ? "bg-[#39A900] text-white font-bold shadow-xs"
-                                    : "text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-slate-800 hover:text-[#39A900] dark:hover:text-emerald-400"
-                                }`}
-                              >
-                                {ChildIcon && (
-                                  <ChildIcon
-                                    className={`size-4 shrink-0 ${
-                                      isChildActive
-                                        ? "text-white"
-                                        : "text-slate-400 dark:text-slate-500"
-                                    }`}
-                                    aria-hidden="true"
-                                  />
-                                )}
-                                <span className="truncate">{ch.label}</span>
-                              </Link>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                  <MenuColapsado
+                    key={item.label}
+                    item={item}
+                    childActive={childActive}
+                    isPopoverOpen={isPopoverOpen}
+                    onToggle={() =>
+                      setCollapsedPopover((prev) => (prev === item.label ? null : item.label))
+                    }
+                    pathname={pathname}
+                  />
                 );
               }
 
-              // MODO EXPANDIDO (256px): Acordeón colapsable con rotación de ChevronRight y Verde SENA #39A900
               return (
-                <div key={item.label} className="px-1 py-0.5">
-                  <button
-                    type="button"
-                    onClick={() => toggleGroup(item.label)}
-                    aria-expanded={isExpanded}
-                    data-active={childActive}
-                    className={`group/menuItem w-full flex items-center justify-between gap-2 text-xs font-semibold px-3 py-2.5 min-h-[44px] md:min-h-0 md:h-10 rounded-xl nav-item cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39A900] ${
-                      childActive
-                        ? "bg-[#39A900] text-white font-bold shadow-xs hover:bg-[#329600]"
-                        : "text-slate-700 dark:text-slate-300 hover:text-[#39A900] dark:hover:text-emerald-400 hover:bg-emerald-50/60 dark:hover:bg-slate-800/80"
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5 min-w-0">
-                      <Icon
-                        className={`size-4 shrink-0 nav-icon ${
-                          childActive
-                            ? "text-white"
-                            : "text-slate-500 dark:text-slate-400 group-hover/menuItem:text-[#39A900] dark:group-hover/menuItem:text-emerald-400"
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <span className="truncate nav-label">{item.label}</span>
-                    </span>
-                    <ChevronRight
-                      className={`size-3.5 shrink-0 transition-transform duration-200 ${
-                        isExpanded ? "rotate-90" : "rotate-0"
-                      } ${
-                        childActive
-                          ? "text-white"
-                          : "text-slate-400 dark:text-slate-500 group-hover/menuItem:text-[#39A900] dark:group-hover/menuItem:text-emerald-400"
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </button>
-
-                  <div className="nav-collapsible" data-open={isExpanded} aria-hidden={!isExpanded}>
-                    <div>
-                    <div className="ml-3 mr-0 my-1 border-l-2 border-slate-200 dark:border-slate-700/80 pl-2 pr-0 space-y-0.5">
-                      {item.children.map((ch, chIdx) => {
-                        const ChildIcon = ch.icon;
-                        const isChildActive =
-                          matchesHref(pathname, ch.href) && !ch.href.includes("?tab=");
-                        return (
-                          <Link
-                            key={ch.href}
-                            href={ch.href}
-                            tabIndex={isExpanded ? 0 : -1}
-                            data-active={isChildActive}
-                            style={{ "--i": chIdx }}
-                            onClick={onCloseMobile}
-                            className={`group/sub flex items-center gap-2.5 px-3 py-2 min-h-[44px] md:min-h-[34px] rounded-lg text-xs font-medium nav-item nav-child select-none ${
-                              isChildActive
-                                ? "bg-[#39A900] text-white font-bold shadow-xs hover:bg-[#329600]"
-                                : "text-slate-600 dark:text-slate-400 hover:text-[#39A900] dark:hover:text-emerald-400 hover:bg-emerald-50/70 dark:hover:bg-slate-800"
-                            }`}
-                          >
-                            <ChildIcon
-                              className={`size-3.5 shrink-0 nav-icon ${
-                                isChildActive
-                                  ? "text-white"
-                                  : "text-slate-400 dark:text-slate-500 group-hover/sub:text-[#39A900] dark:group-hover/sub:text-emerald-400"
-                              }`}
-                              aria-hidden="true"
-                            />
-                            <span className="truncate nav-label">{ch.label}</span>
-                          </Link>
-                        );
-                      })}
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <AcordeonItem
+                  key={item.label}
+                  item={item}
+                  childActive={childActive}
+                  isExpanded={isExpanded}
+                  onToggle={() => toggleGroup(item.label)}
+                  pathname={pathname}
+                  onCloseMobile={onCloseMobile}
+                />
               );
             })}
           </div>

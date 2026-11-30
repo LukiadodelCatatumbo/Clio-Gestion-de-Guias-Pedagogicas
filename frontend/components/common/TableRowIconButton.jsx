@@ -26,8 +26,8 @@ export function TableRowIconButton({
       "bg-rose-50/70 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white dark:hover:bg-rose-600 dark:hover:text-white border border-rose-200/60 dark:border-rose-800/60 shadow-2xs",
     success:
       "bg-emerald-50 dark:bg-emerald-950/60 text-[#39A900] hover:bg-[#39A900] hover:text-white border border-emerald-200/60 dark:border-emerald-800/60 shadow-2xs",
-    brand:
-      "bg-emerald-50 dark:bg-emerald-950/60 text-[#39A900] hover:bg-[#39A900] hover:text-white border border-emerald-200/60 dark:border-emerald-800/60 shadow-2xs",
+    // brand usa la misma superficie que success: alias semántico.
+    brand: "bg-emerald-50 dark:bg-emerald-950/60 text-[#39A900] hover:bg-[#39A900] hover:text-white border border-emerald-200/60 dark:border-emerald-800/60 shadow-2xs",
   };
 
   return (

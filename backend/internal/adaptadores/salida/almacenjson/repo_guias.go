@@ -196,9 +196,5 @@ func (r *RepoGuias) MigrarAutores(resolver func(nombre string) (usuario string, 
 }
 
 func (r *RepoGuias) guardar() error {
-	data, err := json.MarshalIndent(r.guias, "", "  ")
-	if err != nil {
-		return err
-	}
-	return escrituraAtomica(r.path, data, 0o644)
+	return guardarJSON(r.path, r.guias)
 }

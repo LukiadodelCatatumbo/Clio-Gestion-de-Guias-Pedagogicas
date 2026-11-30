@@ -79,11 +79,7 @@ func (c *RepoCuentas) sembrar() error {
 }
 
 func (c *RepoCuentas) guardar() error {
-	data, err := json.MarshalIndent(c.lista, "", "  ")
-	if err != nil {
-		return err
-	}
-	return escrituraAtomica(c.path, data, 0o644)
+	return guardarJSON(c.path, c.lista)
 }
 
 // indiceCuenta devuelve la posición de la primera cuenta que cumple el

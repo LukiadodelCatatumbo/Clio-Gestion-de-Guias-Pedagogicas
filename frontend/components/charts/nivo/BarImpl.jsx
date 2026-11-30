@@ -12,8 +12,8 @@ import useChartTheme from "../useChartTheme";
 import usePrefersReducedMotion from "../usePrefersReducedMotion";
 
 /**
- * Implementación interna de barras. Solo se importa a través de un wrapper
- * dinámico (`BarChart`, `RankingBarChart`), nunca directamente desde una vista.
+ * Implementación interna de barras. Solo se importa a través del wrapper
+ * dinámico (`RankingBarChart`), nunca directamente desde una vista.
  */
 export default function BarImpl({
   data = EMPTY_CHART_LIST,

@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -28,16 +27,11 @@ import (
 // ese privilegio es exclusivo del superadmin.
 func TestPUTNoPermiteInhabilitar(t *testing.T) {
 	srv := nuevoServidor(t)
-	defer srv.Close()
 	token := login(t, srv, "jpalacios") // dueño de pg-3
 
-	codigo := peticion(t, srv, "PUT", "/api/paginas/pg-3", token, dominio.Guia{
-		Titulo:       "Redes y Conectividad",
-		Programa:     "Técnico en Sistemas",
-		Estado:       dominio.EstadoRevision,
-		Autor:        "jpalacios",
-		Inhabilitada: true, // intento de bypass
-	})
+	intento := guiaRedes(dominio.EstadoRevision)
+	intento.Inhabilitada = true // intento de bypass
+	codigo := peticion(t, srv, "PUT", "/api/paginas/pg-3", token, intento)
 	if codigo != http.StatusOK {
 		t.Fatalf("el PUT debería funcionar, got %d", codigo)
 	}
@@ -49,15 +43,11 @@ func TestPUTNoPermiteInhabilitar(t *testing.T) {
 // Un instructor no puede reasignar su guía a otro responsable.
 func TestPUTNoPermiteCambiarAutor(t *testing.T) {
 	srv := nuevoServidor(t)
-	defer srv.Close()
 	token := login(t, srv, "jpalacios")
 
-	codigo := peticion(t, srv, "PUT", "/api/paginas/pg-3", token, dominio.Guia{
-		Titulo:   "Redes y Conectividad",
-		Programa: "Técnico en Sistemas",
-		Estado:   dominio.EstadoRevision,
-		Autor:    "cmendoza", // intento de reasignación
-	})
+	intento := guiaRedes(dominio.EstadoRevision)
+	intento.Autor = "cmendoza" // intento de reasignación
+	codigo := peticion(t, srv, "PUT", "/api/paginas/pg-3", token, intento)
 	if codigo != http.StatusForbidden {
 		t.Fatalf("esperaba 403 al cambiar el autor, got %d", codigo)
 	}
@@ -67,22 +57,15 @@ func TestPUTNoPermiteCambiarAutor(t *testing.T) {
 // publicada ni publicar una que no esté aprobada por la coordinación.
 func TestInstructorNoPublicaNiEditaPublicada(t *testing.T) {
 	srv := nuevoServidor(t)
-	defer srv.Close()
 	token := login(t, srv, "jpalacios")
 
-	if c := peticion(t, srv, "PUT", "/api/paginas/pg-3", token, dominio.Guia{
-		Titulo: "Redes y Conectividad", Programa: "Técnico en Sistemas",
-		Estado: dominio.EstadoPublicada, Autor: "jpalacios",
-	}); c != http.StatusForbidden {
+	if c := peticion(t, srv, "PUT", "/api/paginas/pg-3", token, guiaRedes(dominio.EstadoPublicada)); c != http.StatusForbidden {
 		t.Fatalf("instructor publicó: esperaba 403, got %d", c)
 	}
 
 	// pg-1 es publicada y de cmendoza: ni él mismo puede editarla.
 	tokenCarlos := login(t, srv, "cmendoza")
-	if c := peticion(t, srv, "PUT", "/api/paginas/pg-1", tokenCarlos, dominio.Guia{
-		Titulo: "Fundamentos de Programación", Programa: "Análisis y Desarrollo de Software (ADSO)",
-		Estado: dominio.EstadoBorrador, Autor: "cmendoza", // intento de despublicar
-	}); c != http.StatusForbidden {
+	if c := peticion(t, srv, "PUT", "/api/paginas/pg-1", tokenCarlos, guiaBorrador("Fundamentos de Programación", "cmendoza")); c != http.StatusForbidden {
 		t.Fatalf("instructor despublicó: esperaba 403, got %d", c)
 	}
 
@@ -98,15 +81,14 @@ func TestInstructorNoPublicaNiEditaPublicada(t *testing.T) {
 // obligatorio, que se limpia al reenviarla a revisión.
 func TestFlujoAprobacionPublicacionYDevolucion(t *testing.T) {
 	srv := nuevoServidor(t)
-	defer srv.Close()
 	tokenCoord := login(t, srv, "coordinador")
 	tokenCarlos := login(t, srv, "cmendoza")
 
 	// El instructor crea su guía y la envía a revisión (cuerpo crudo con momentos).
-	resp, err := httpPostJSON(t, srv, "/api/paginas", tokenCarlos,
-		`{"titulo":"Diseño y Construcción de Bases de Datos","programa":"Análisis y Desarrollo de Software (ADSO)","estado":"revision","autor":"cmendoza","momentos":[{"nombre":"Reflexión inicial","contenido":"Lluvia de ideas sobre bases de datos."}]}`)
-	if err != nil || resp != http.StatusCreated {
-		t.Fatalf("crear guía: esperaba 201, got %d (%v)", resp, err)
+	codigo, _ := peticionCruda(t, srv, http.MethodPost, "/api/paginas", tokenCarlos,
+		[]byte(`{"titulo":"Diseño y Construcción de Bases de Datos","programa":"Análisis y Desarrollo de Software (ADSO)","estado":"revision","autor":"cmendoza","momentos":[{"nombre":"Reflexión inicial","contenido":"Lluvia de ideas sobre bases de datos."}]}`))
+	if codigo != http.StatusCreated {
+		t.Fatalf("crear guía: esperaba 201, got %d", codigo)
 	}
 
 	// La coordinación la aprueba: revisión → aprobada.
@@ -147,11 +129,10 @@ func TestFlujoAprobacionPublicacionYDevolucion(t *testing.T) {
 	}
 
 	// El instructor la corrige y reenvía a revisión: el comentario se limpia.
-	if c := peticion(t, srv, "PUT", "/api/paginas/"+id, tokenCarlos, dominio.Guia{
-		Titulo: "Diseño y Construcción de Bases de Datos", Programa: "Análisis y Desarrollo de Software (ADSO)",
-		Estado: dominio.EstadoRevision, Autor: "cmendoza",
-		Momentos: []dominio.Momento{{Nombre: "Reflexión inicial", Contenido: "corregido"}},
-	}); c != http.StatusOK {
+	reenvio := guiaBorrador("Diseño y Construcción de Bases de Datos", "cmendoza")
+	reenvio.Estado = dominio.EstadoRevision
+	reenvio.Momentos = []dominio.Momento{{Nombre: "Reflexión inicial", Contenido: "corregido"}}
+	if c := peticion(t, srv, "PUT", "/api/paginas/"+id, tokenCarlos, reenvio); c != http.StatusOK {
 		t.Fatalf("reenviar a revisión: esperaba 200, got %d", c)
 	}
 	detalle := obtenerJSON(t, srv, "/api/paginas/"+id, "")
@@ -165,20 +146,13 @@ func TestFlujoAprobacionPublicacionYDevolucion(t *testing.T) {
 // La matriz de permisos define en un solo lugar qué puede hacer cada rol.
 func TestMatrizPermisos(t *testing.T) {
 	srv := nuevoServidor(t)
-	defer srv.Close()
 
 	tokSuper := login(t, srv, "superadmin")
 	tokCoord := login(t, srv, "coordinador")
 	tokInst := login(t, srv, "jpalacios")
 
-	paginaNueva := dominio.Guia{
-		Titulo: "Fundamentos de Programación", Programa: "Análisis y Desarrollo de Software (ADSO)",
-		Estado: dominio.EstadoBorrador, Autor: "cmendoza",
-	}
-	edicionPg3 := dominio.Guia{
-		Titulo: "Redes y Conectividad", Programa: "Técnico en Sistemas",
-		Estado: dominio.EstadoRevision, Autor: "jpalacios",
-	}
+	paginaNueva := guiaBorrador("Fundamentos de Programación", "cmendoza")
+	edicionPg3 := guiaRedes(dominio.EstadoRevision)
 
 	casos := []struct {
 		nombre string
@@ -213,7 +187,6 @@ func TestMatrizPermisos(t *testing.T) {
 // para que el frontend gobierne sus botones con las reglas del servidor.
 func TestLoginYMeDevuelvenPermisos(t *testing.T) {
 	srv := nuevoServidor(t)
-	defer srv.Close()
 
 	cuerpo, _ := json.Marshal(map[string]string{"usuario": "coordinador", "clave": almacenjson.ClaveDemo})
 	resp, err := http.Post(srv.URL+"/api/login", "application/json", bytes.NewReader(cuerpo))
@@ -243,7 +216,6 @@ func TestLoginYMeDevuelvenPermisos(t *testing.T) {
 // GET /api/paginas devuelve un envelope paginado.
 func TestPaginacion(t *testing.T) {
 	srv := nuevoServidor(t)
-	defer srv.Close()
 	token := login(t, srv, "cmendoza")
 
 	// El seed trae 4 guías; crear 8 más con temas válidos del catálogo ADSO.
@@ -258,73 +230,75 @@ func TestPaginacion(t *testing.T) {
 		"Despliegue y Operación de Aplicaciones (DevOps)",
 	}
 	for _, tema := range temas {
-		if c := peticion(t, srv, "POST", "/api/paginas", token, dominio.Guia{
-			Titulo: tema, Programa: "Análisis y Desarrollo de Software (ADSO)",
-			Estado: dominio.EstadoBorrador, Autor: "cmendoza",
-		}); c != http.StatusCreated {
-			t.Fatalf("crear %q: esperaba 201, got %d", tema, c)
-		}
+		crearGuia(t, srv, token, tema, "cmendoza")
 	}
 
 	lista := obtenerJSON(t, srv, "/api/paginas", "")
-	if int(lista["total"].(float64)) != 12 {
+	if enteroDe(lista, "total") != 12 {
 		t.Fatalf("total esperaba 12, got %v", lista["total"])
 	}
-	if int(lista["page"].(float64)) != 1 || int(lista["limit"].(float64)) != 12 {
+	if enteroDe(lista, "page") != 1 || enteroDe(lista, "limit") != 12 {
 		t.Fatalf("defaults de paginación incorrectos: %v", lista)
 	}
-	if int(lista["totalPaginas"].(float64)) != 1 {
+	if enteroDe(lista, "totalPaginas") != 1 {
 		t.Fatalf("totalPaginas esperaba 1, got %v", lista["totalPaginas"])
 	}
 	if n := len(lista["paginas"].([]any)); n != 12 {
 		t.Fatalf("items en página única esperaba 12, got %d", n)
 	}
 
-	p2 := obtenerJSON(t, srv, "/api/paginas?page=2&limit=5", "")
-	if int(p2["page"].(float64)) != 2 || int(p2["limit"].(float64)) != 5 || int(p2["totalPaginas"].(float64)) != 3 {
-		t.Fatalf("página 2 con limit 5 incorrecta: %v", p2)
+	// Ventanas de la misma forma: página corta, página fuera de rango.
+	ventanas := []struct {
+		nombre string
+		query  string
+		page   int
+		items  int
+	}{
+		{"página 2 con limit 5", "page=2&limit=5", 2, 5},
+		{"página 3 corta (12 en total)", "page=3&limit=5", 3, 2},
+		{"página fuera de rango", "page=9&limit=5", 9, 0},
 	}
-	if n := len(p2["paginas"].([]any)); n != 5 {
-		t.Fatalf("items en página 2 esperaba 5, got %d", n)
+	for _, v := range ventanas {
+		t.Run(v.nombre, func(t *testing.T) {
+			ventana := obtenerJSON(t, srv, "/api/paginas?"+v.query, "")
+			if enteroDe(ventana, "page") != v.page || enteroDe(ventana, "total") != 12 || enteroDe(ventana, "totalPaginas") != 3 {
+				t.Fatalf("envelope incorrecto: %v", ventana)
+			}
+			if n := len(ventana["paginas"].([]any)); n != v.items {
+				t.Fatalf("esperaba %d items, got %d", v.items, n)
+			}
+		})
 	}
-	p3 := obtenerJSON(t, srv, "/api/paginas?page=3&limit=5", "")
-	if n := len(p3["paginas"].([]any)); n != 2 {
-		t.Fatalf("items en página 3 esperaba 2 (12 total), got %d", n)
-	}
-	p9 := obtenerJSON(t, srv, "/api/paginas?page=9&limit=5", "")
-	if n := len(p9["paginas"].([]any)); n != 0 {
-		t.Fatalf("página fuera de rango esperaba 0 items, got %d", n)
-	}
+
 	// Un page absurdo (el máximo entero) no desborda la aritmética:
 	// regresión del pánico de índice detectado en la auditoría.
 	pMax := obtenerJSON(t, srv, "/api/paginas?page=9223372036854775807", "")
-	if n := len(pMax["paginas"].([]any)); n != 0 || int(pMax["total"].(float64)) != 12 {
+	if n := len(pMax["paginas"].([]any)); n != 0 || enteroDe(pMax, "total") != 12 {
 		t.Fatalf("página absurda esperaba 0 items y total=12, got %d y %v", n, pMax["total"])
 	}
 
 	// Los filtros se combinan con la paginación.
 	borradores := obtenerJSON(t, srv, "/api/paginas?estado=borrador&limit=3", "")
-	if int(borradores["total"].(float64)) != 9 {
+	if enteroDe(borradores, "total") != 9 {
 		t.Fatalf("total borradores esperaba 9 (1 del seed + 8), got %v", borradores["total"])
 	}
-	if int(borradores["totalPaginas"].(float64)) != 3 {
+	if enteroDe(borradores, "totalPaginas") != 3 {
 		t.Fatalf("totalPaginas borradores esperaba 3, got %v", borradores["totalPaginas"])
 	}
 
 	// limit se acota a 100.
 	acotado := obtenerJSON(t, srv, "/api/paginas?limit=500", "")
-	if int(acotado["limit"].(float64)) != 100 {
+	if enteroDe(acotado, "limit") != 100 {
 		t.Fatalf("limit debería acotarse a 100, got %v", acotado["limit"])
 	}
 }
 
-// GET /api/config entrega a una sola fuente de verdad los estados, roles,
-// momentos y cuentas demo que el frontend consume (ya no los replica).
 // --- Configuración, catálogos y paginación ---
 
+// GET /api/config entrega a una sola fuente de verdad los estados, roles,
+// momentos y cuentas demo que el frontend consume (ya no los replica).
 func TestConfigEndpoint(t *testing.T) {
 	srv := nuevoServidor(t)
-	defer srv.Close()
 
 	cfg := obtenerJSON(t, srv, "/api/config", "")
 
@@ -398,7 +372,6 @@ func TestConfigEndpoint(t *testing.T) {
 
 func TestConfigEndpointNoExponeDemoFueraDeDemo(t *testing.T) {
 	srv := nuevoServidorGenericoConDemo(t, memoria.NewSesiones(), false, false)
-	defer srv.Close()
 
 	cfg := obtenerJSON(t, srv, "/api/config", "")
 	demo := cfg["demo"].(map[string]any)
@@ -415,7 +388,6 @@ func TestConfigEndpointNoExponeDemoFueraDeDemo(t *testing.T) {
 
 func TestEncabezadosSeguridad(t *testing.T) {
 	srv := nuevoServidor(t)
-	defer srv.Close()
 
 	resp, err := http.Get(srv.URL + "/api/health")
 	if err != nil {
@@ -441,7 +413,6 @@ func TestEncabezadosSeguridad(t *testing.T) {
 // siguiente sea correcta) y la IP tras 10 intentos por minuto.
 func TestRateLimitLogin(t *testing.T) {
 	srv := nuevoServidor(t)
-	defer srv.Close()
 
 	for i := 0; i < 5; i++ {
 		if c := loginClave(t, srv, "coordinador", "clave-mala"); c != http.StatusUnauthorized {
@@ -455,7 +426,6 @@ func TestRateLimitLogin(t *testing.T) {
 	// Límite por IP: en un servidor limpio, 10 logins válidos agotan la
 	// ventana y el intento 11 recibe 429 aunque sea correcto.
 	srv2 := nuevoServidor(t)
-	defer srv2.Close()
 	for i := 0; i < 10; i++ {
 		if c := loginClave(t, srv2, "coordinador", almacenjson.ClaveDemo); c != http.StatusOK {
 			t.Fatalf("login válido %d: esperaba 200, got %d", i+1, c)
@@ -469,7 +439,6 @@ func TestRateLimitLogin(t *testing.T) {
 // Las sesiones expiran: tras el TTL, /api/me responde 401.
 func TestSesionExpira(t *testing.T) {
 	srv := nuevoServidorConSesiones(t, memoria.NewSesionesConTTL(50*time.Millisecond))
-	defer srv.Close()
 
 	token := login(t, srv, "cmendoza")
 	if c := peticion(t, srv, "GET", "/api/me", token, nil); c != http.StatusOK {
@@ -481,13 +450,12 @@ func TestSesionExpira(t *testing.T) {
 	}
 }
 
-// La auditoría registra las acciones y solo la coordinación o el superadmin
-// pueden consultarla.
 // --- Auditoría e identidad de autores ---
 
+// La auditoría registra las acciones y solo la coordinación o el superadmin
+// pueden consultarla.
 func TestAuditoria(t *testing.T) {
 	srv := nuevoServidor(t)
-	defer srv.Close()
 	tokenCoord := login(t, srv, "coordinador")
 	tokenInst := login(t, srv, "cmendoza")
 
@@ -497,13 +465,7 @@ func TestAuditoria(t *testing.T) {
 	}
 
 	// El instructor crea una guía: deben quedar login y crear registrados.
-	paginaNueva := dominio.Guia{
-		Titulo: "Fundamentos de Programación", Programa: "Análisis y Desarrollo de Software (ADSO)",
-		Estado: dominio.EstadoBorrador, Autor: "cmendoza",
-	}
-	if c := peticion(t, srv, "POST", "/api/paginas", tokenInst, paginaNueva); c != http.StatusCreated {
-		t.Fatalf("crear: esperaba 201, got %d", c)
-	}
+	crearGuia(t, srv, tokenInst, "Fundamentos de Programación", "cmendoza")
 
 	// El coordinador sigue el flujo de las guías: ve el crear con su detalle
 	// y no ve los eventos de sesión (login/logout son del superadministrador).
@@ -517,6 +479,9 @@ func TestAuditoria(t *testing.T) {
 		}
 		if reg["accion"] == "crear" && reg["usuario"] == "cmendoza" &&
 			reg["detalle"] == "Fundamentos de Programación" {
+			if reg["rol"] != dominio.RolInstructor {
+				t.Fatalf("la auditoría debe incluir el rol actual del usuario: %v", reg)
+			}
 			hayCrear = true
 		}
 	}
@@ -531,29 +496,18 @@ func TestAuditoria(t *testing.T) {
 // es el rol que ve también los eventos de sesión.
 func TestAuditoriaFiltrosYPaginacion(t *testing.T) {
 	srv := nuevoServidor(t)
-	defer srv.Close()
-	tokenSuper := login(t, srv, "superadmin")  // evento 1 (consulta la auditoría completa)
-	login(t, srv, "coordinador")               // evento 2 (el token de coordinación no se usa aquí)
-	tokenCmendoza := login(t, srv, "cmendoza") // evento 3
-	if c := peticion(t, srv, "POST", "/api/paginas", tokenCmendoza, dominio.Guia{
-		Titulo: "Fundamentos de Programación", Programa: "Análisis y Desarrollo de Software (ADSO)",
-		Estado: dominio.EstadoBorrador, Autor: "cmendoza",
-	}); c != http.StatusCreated {
-		t.Fatalf("crear cmendoza: esperaba 201, got %d", c)
-	} // evento 4
-	tokenJpalacios := login(t, srv, "jpalacios") // evento 5
-	if c := peticion(t, srv, "POST", "/api/paginas", tokenJpalacios, dominio.Guia{
-		Titulo: "Programación Orientada a Objetos", Programa: "Análisis y Desarrollo de Software (ADSO)",
-		Estado: dominio.EstadoBorrador, Autor: "jpalacios",
-	}); c != http.StatusCreated {
-		t.Fatalf("crear jpalacios: esperaba 201, got %d", c)
-	} // evento 6
+	tokenSuper := login(t, srv, "superadmin")                                          // evento 1 (consulta la auditoría completa)
+	login(t, srv, "coordinador")                                                       // evento 2 (el token de coordinación no se usa aquí)
+	tokenCmendoza := login(t, srv, "cmendoza")                                         // evento 3
+	crearGuia(t, srv, tokenCmendoza, "Fundamentos de Programación", "cmendoza")        // evento 4
+	tokenJpalacios := login(t, srv, "jpalacios")                                       // evento 5
+	crearGuia(t, srv, tokenJpalacios, "Programación Orientada a Objetos", "jpalacios") // evento 6
 
 	// Envelope de paginación: la página 1 trae los 4 más recientes y el
 	// total cuenta los 6 eventos aunque la página venga corta.
 	p1 := obtenerJSON(t, srv, "/api/auditoria?limit=4", tokenSuper)
-	if int(p1["total"].(float64)) != 6 || int(p1["page"].(float64)) != 1 ||
-		int(p1["limit"].(float64)) != 4 || int(p1["totalPaginas"].(float64)) != 2 {
+	if enteroDe(p1, "total") != 6 || enteroDe(p1, "page") != 1 ||
+		enteroDe(p1, "limit") != 4 || enteroDe(p1, "totalPaginas") != 2 {
 		t.Fatalf("envelope de página 1 incorrecto: %v", p1)
 	}
 	registros := p1["registros"].([]any)
@@ -573,23 +527,33 @@ func TestAuditoriaFiltrosYPaginacion(t *testing.T) {
 		t.Fatalf("página 2 esperaba 2 registros, got %d", n)
 	}
 	p3 := obtenerJSON(t, srv, "/api/auditoria?limit=4&page=3", tokenSuper)
-	if n := len(p3["registros"].([]any)); n != 0 || int(p3["total"].(float64)) != 6 {
+	if n := len(p3["registros"].([]any)); n != 0 || enteroDe(p3, "total") != 6 {
 		t.Fatalf("página fuera de rango esperaba 0 registros y total=6, got %d y %v", n, p3["total"])
 	}
 
-	// Filtro por acción: solo los dos "crear" (uno por instructor).
-	crear := obtenerJSON(t, srv, "/api/auditoria?accion=crear", tokenSuper)
-	if int(crear["total"].(float64)) != 2 || int(crear["totalPaginas"].(float64)) != 1 {
-		t.Fatalf("filtro accion=crear esperaba total=2 totalPaginas=1, got %v", crear)
+	// Filtros de la misma forma: consulta → total esperado. Todos son
+	// insensibles a mayúsculas en su campo (o campos, el combinado).
+	filtros := []struct {
+		nombre string
+		query  string
+		total  int
+	}{
+		{"filtro por acción (solo los dos crear)", "accion=crear", 2},
+		{"filtro por usuario", "usuario=CMendoza", 2},
+		{"retrocompatibilidad de ?limit=", "limit=10", 6},
 	}
-	// Filtro por usuario, insensible a mayúsculas (su login y su crear).
-	mios := obtenerJSON(t, srv, "/api/auditoria?usuario=CMendoza", tokenSuper)
-	if int(mios["total"].(float64)) != 2 {
-		t.Fatalf("filtro usuario=CMendoza esperaba total=2, got %v", mios["total"])
+	for _, caso := range filtros {
+		t.Run(caso.nombre, func(t *testing.T) {
+			res := obtenerJSON(t, srv, "/api/auditoria?"+caso.query, tokenSuper)
+			if enteroDe(res, "total") != caso.total {
+				t.Fatalf("esperaba total=%d, got %v", caso.total, res["total"])
+			}
+		})
 	}
+
 	// Combinado e insensible a mayúsculas en ambos campos.
 	combinado := obtenerJSON(t, srv, "/api/auditoria?usuario=cmendoza&accion=CREAR", tokenSuper)
-	if int(combinado["total"].(float64)) != 1 {
+	if enteroDe(combinado, "total") != 1 {
 		t.Fatalf("filtro combinado esperaba total=1, got %v", combinado["total"])
 	}
 	reg := combinado["registros"].([]any)[0].(map[string]any)
@@ -598,25 +562,21 @@ func TestAuditoriaFiltrosYPaginacion(t *testing.T) {
 	}
 
 	// Valores inválidos se clampean como en la lista de guías (page<1→1,
-	// limit<1→50, limit>500→500) y ?limit= simple sigue funcionando igual.
+	// limit<1→50, limit>500→500).
 	defaults := obtenerJSON(t, srv, "/api/auditoria?limit=0&page=0", tokenSuper)
-	if int(defaults["limit"].(float64)) != 50 || int(defaults["page"].(float64)) != 1 ||
-		int(defaults["totalPaginas"].(float64)) != 1 {
+	if enteroDe(defaults, "limit") != 50 || enteroDe(defaults, "page") != 1 ||
+		enteroDe(defaults, "totalPaginas") != 1 {
 		t.Fatalf("clamp de valores inválidos incorrecto: %v", defaults)
 	}
 	acotado := obtenerJSON(t, srv, "/api/auditoria?limit=9999", tokenSuper)
-	if int(acotado["limit"].(float64)) != 500 {
+	if enteroDe(acotado, "limit") != 500 {
 		t.Fatalf("limit debería acotarse a 500, got %v", acotado["limit"])
-	}
-	retro := obtenerJSON(t, srv, "/api/auditoria?limit=10", tokenSuper)
-	if int(retro["limit"].(float64)) != 10 || int(retro["total"].(float64)) != 6 {
-		t.Fatalf("retrocompatibilidad de ?limit=10 rota: %v", retro)
 	}
 
 	// Un page absurdo (el máximo entero) no desborda la aritmética:
 	// regresión del pánico de índice detectado en la auditoría.
 	absurdo := obtenerJSON(t, srv, "/api/auditoria?page=9223372036854775807", tokenSuper)
-	if n := len(absurdo["registros"].([]any)); n != 0 || int(absurdo["total"].(float64)) != 6 {
+	if n := len(absurdo["registros"].([]any)); n != 0 || enteroDe(absurdo, "total") != 6 {
 		t.Fatalf("page absurda esperaba 0 registros y total=6, got %d y %v", n, absurdo["total"])
 	}
 }
@@ -626,15 +586,9 @@ func TestAuditoriaFiltrosYPaginacion(t *testing.T) {
 // superadministrador, aunque intente filtrar por ellos.
 func TestAuditoriaSesionesSoloParaSuperadmin(t *testing.T) {
 	srv := nuevoServidor(t)
-	defer srv.Close()
 	tokenCoord := login(t, srv, "coordinador") // registra un evento de login
 	tokenInst := login(t, srv, "cmendoza")     // y otro más
-	if c := peticion(t, srv, "POST", "/api/paginas", tokenInst, dominio.Guia{
-		Titulo: "Fundamentos de Programación", Programa: "Análisis y Desarrollo de Software (ADSO)",
-		Estado: dominio.EstadoBorrador, Autor: "cmendoza",
-	}); c != http.StatusCreated {
-		t.Fatalf("crear: esperaba 201, got %d", c)
-	}
+	crearGuia(t, srv, tokenInst, "Fundamentos de Programación", "cmendoza")
 
 	// La coordinación ve las acciones sobre guías y ningún evento de sesión.
 	lista := obtenerJSON(t, srv, "/api/auditoria?limit=500", tokenCoord)
@@ -671,15 +625,9 @@ func TestAuditoriaSesionesSoloParaSuperadmin(t *testing.T) {
 // cuentas (autorNombre).
 func TestAutorPorUsuarioYNombreLegible(t *testing.T) {
 	srv := nuevoServidor(t)
-	defer srv.Close()
 	tokenCarlos := login(t, srv, "cmendoza")
 
-	if c := peticion(t, srv, "POST", "/api/paginas", tokenCarlos, dominio.Guia{
-		Titulo: "Fundamentos de Programación", Programa: "Análisis y Desarrollo de Software (ADSO)",
-		Estado: dominio.EstadoBorrador, Autor: "cmendoza",
-	}); c != http.StatusCreated {
-		t.Fatalf("crear: esperaba 201, got %d", c)
-	}
+	crearGuia(t, srv, tokenCarlos, "Fundamentos de Programación", "cmendoza")
 
 	lista := obtenerJSON(t, srv, "/api/paginas", "")
 	creada := lista["paginas"].([]any)[0].(map[string]any)
@@ -691,37 +639,27 @@ func TestAutorPorUsuarioYNombreLegible(t *testing.T) {
 	}
 
 	// El instructor no puede reasignar su página a otro responsable por usuario.
+	reasignacion := guiaBorrador("Fundamentos de Programación", "arestrepo")
+	reasignacion.Estado = dominio.EstadoRevision
 	id := creada["id"].(string)
-	if c := peticion(t, srv, "PUT", "/api/paginas/"+id, tokenCarlos, dominio.Guia{
-		Titulo: "Fundamentos de Programación", Programa: "Análisis y Desarrollo de Software (ADSO)",
-		Estado: dominio.EstadoRevision, Autor: "arestrepo",
-	}); c != http.StatusForbidden {
+	if c := peticion(t, srv, "PUT", "/api/paginas/"+id, tokenCarlos, reasignacion); c != http.StatusForbidden {
 		t.Fatalf("reasignar autor: esperaba 403, got %d", c)
 	}
 }
 
-// Etiquetas nunca sale como null: el campo se normaliza al leer el archivo y
-// al recibir mutaciones, y el archivo vuelve a escribirse sin null.
 // --- Normalización y persistencia ---
 
+// Etiquetas nunca sale como null: el campo se normaliza al leer el archivo y
+// al recibir mutaciones, y el archivo vuelve a escribirse sin null.
 func TestEtiquetasNuncaNull(t *testing.T) {
 	srv := nuevoServidor(t)
-	defer srv.Close()
 	tokenCoord := login(t, srv, "cmendoza")
 
 	// Cuerpo crudo con etiquetas null explícitas.
-	req, _ := http.NewRequest(http.MethodPost, srv.URL+"/api/paginas", bytes.NewReader([]byte(
-		`{"titulo":"Pruebas y Calidad de Software","programa":"Análisis y Desarrollo de Software (ADSO)","estado":"borrador","autor":"cmendoza","etiquetas":null}`)))
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Authorization", "Bearer "+tokenCoord)
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		t.Fatalf("post: %v", err)
-	}
-	cuerpo, _ := io.ReadAll(resp.Body)
-	resp.Body.Close()
-	if resp.StatusCode != http.StatusCreated {
-		t.Fatalf("crear: esperaba 201, got %d", resp.StatusCode)
+	codigo, cuerpo := peticionCruda(t, srv, http.MethodPost, "/api/paginas", tokenCoord,
+		[]byte(`{"titulo":"Pruebas y Calidad de Software","programa":"Análisis y Desarrollo de Software (ADSO)","estado":"borrador","autor":"cmendoza","etiquetas":null}`))
+	if codigo != http.StatusCreated {
+		t.Fatalf("crear: esperaba 201, got %d", codigo)
 	}
 	var creada map[string]any
 	if err := json.Unmarshal(cuerpo, &creada); err != nil {
@@ -771,22 +709,16 @@ func TestEtiquetasNullEnDiscoSeNormalizan(t *testing.T) {
 	}
 }
 
-// Los IDs nuevos usan crypto/rand (32 hex) en vez del nanosegundo Unix: sin
-// colisiones ni orden predecible.
 // --- Migraciones y operaciones internas ---
 
+// Los IDs nuevos usan crypto/rand (32 hex) en vez del nanosegundo Unix: sin
+// colisiones ni orden predecible.
 func TestIDsUnicosConEntropia(t *testing.T) {
 	srv := nuevoServidor(t)
-	defer srv.Close()
 	token := login(t, srv, "cmendoza")
 
 	for i := 0; i < 2; i++ {
-		if c := peticion(t, srv, "POST", "/api/paginas", token, dominio.Guia{
-			Titulo: "Fundamentos de Programación", Programa: "Análisis y Desarrollo de Software (ADSO)",
-			Estado: dominio.EstadoBorrador, Autor: "cmendoza",
-		}); c != http.StatusCreated {
-			t.Fatalf("crear %d: esperaba 201, got %d", i+1, c)
-		}
+		crearGuia(t, srv, token, "Fundamentos de Programación", "cmendoza")
 	}
 
 	lista := obtenerJSON(t, srv, "/api/paginas?limit=100", "")
@@ -945,13 +877,12 @@ func TestActualizarSiValidaEstadoVigente(t *testing.T) {
 	}
 }
 
-// La limitación por IP usa X-Forwarded-For solo con un proxy de confianza
-// (-proxy); sin él la cabecera falsificable se ignora y manda RemoteAddr.
 // --- Protecciones de entrada HTTP ---
 
+// La limitación por IP usa X-Forwarded-For solo con un proxy de confianza
+// (-proxy); sin él la cabecera falsificable se ignora y manda RemoteAddr.
 func TestXForwardedForSoloConProxyDeConfianza(t *testing.T) {
 	srv := nuevoServidorConProxy(t)
-	defer srv.Close()
 	for i := 0; i < 10; i++ {
 		if c := loginConXFF(t, srv, "coordinador", almacenjson.ClaveDemo, "203.0.113.9"); c != http.StatusOK {
 			t.Fatalf("login válido %d: esperaba 200, got %d", i+1, c)
@@ -966,7 +897,6 @@ func TestXForwardedForSoloConProxyDeConfianza(t *testing.T) {
 
 	// Sin proxy: todas las XFF distintas cuentan contra la IP real de conexión.
 	srv2 := nuevoServidor(t)
-	defer srv2.Close()
 	for i := 0; i < 10; i++ {
 		if c := loginConXFF(t, srv2, "coordinador", almacenjson.ClaveDemo, fmt.Sprintf("203.0.113.%d", 50+i)); c != http.StatusOK {
 			t.Fatalf("login válido %d sin proxy: esperaba 200, got %d", i+1, c)
@@ -981,20 +911,12 @@ func TestXForwardedForSoloConProxyDeConfianza(t *testing.T) {
 // gigante responde 400 en vez de agotar la memoria del servidor.
 func TestCuerpoGrandeRechazado(t *testing.T) {
 	srv := nuevoServidor(t)
-	defer srv.Close()
 	token := login(t, srv, "cmendoza")
 
 	cuerpo := `{"titulo":"Fundamentos de Programación","programa":"Análisis y Desarrollo de Software (ADSO)","estado":"borrador","autor":"cmendoza","descripcion":"` + strings.Repeat("x", 2<<20) + `"}`
-	req, _ := http.NewRequest(http.MethodPost, srv.URL+"/api/paginas", bytes.NewReader([]byte(cuerpo)))
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Authorization", "Bearer "+token)
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		t.Fatalf("post: %v", err)
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusBadRequest {
-		t.Fatalf("cuerpo gigante: esperaba 400, got %d", resp.StatusCode)
+	codigo, _ := peticionCruda(t, srv, http.MethodPost, "/api/paginas", token, []byte(cuerpo))
+	if codigo != http.StatusBadRequest {
+		t.Fatalf("cuerpo gigante: esperaba 400, got %d", codigo)
 	}
 }
 
@@ -1002,7 +924,6 @@ func TestCuerpoGrandeRechazado(t *testing.T) {
 // borrador y el comentario queda guardado para el instructor.
 func TestDevolverRequiereComentario(t *testing.T) {
 	srv := nuevoServidor(t)
-	defer srv.Close()
 	tokenCoord := login(t, srv, "coordinador")
 
 	// pg-3 está en revisión; sin comentario el rechazo no procede.
@@ -1038,7 +959,6 @@ func TestDevolverRequiereComentario(t *testing.T) {
 // aprobación.
 func TestPublicarSoloInstructorYAprobadas(t *testing.T) {
 	srv := nuevoServidor(t)
-	defer srv.Close()
 	tokenCoord := login(t, srv, "coordinador")
 	tokenCarlos := login(t, srv, "cmendoza")
 	tokenJorge := login(t, srv, "jpalacios")

@@ -3,16 +3,11 @@
 import { memo, useMemo, useState } from "react";
 import {
   Search,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
   Inbox,
   X,
 } from "lucide-react";
 import { TablePageActions } from "./TablePageActions";
-
-const PAGE_SIZE_OPTIONS = [5, 10, 20, 50, 100];
+import { TablePagination } from "./TablePagination";
 
 // Fila memoizada: solo se re-renderiza si cambian `row` o `columns` (memoizar `columns` con useMemo en el consumidor).
 const TableRow = memo(function TableRow({ row, columns }) {
@@ -94,6 +89,8 @@ export function ReusableTable({
 
   const startItem = filtered.length === 0 ? 0 : (safePage - 1) * pageSize + 1;
   const endItem = Math.min(safePage * pageSize, filtered.length);
+  const tieneAccionesEncabezado = Boolean(onAdd || onExport || onImport);
+  const mostrarEncabezado = Boolean(title || subtitle || tieneAccionesEncabezado);
 
   const pageNumbers = useMemo(() => {
     if (totalPages <= 7) {
@@ -113,28 +110,30 @@ export function ReusableTable({
     <section
       className={`bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden flex flex-col font-sans mb-16 ${className}`}
     >
-      {/* 1. TableHeaderBar: Título institucional + acciones superiores */}
-      <div className="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          {title && (
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-              {title}
-            </h2>
-          )}
-          {subtitle && (
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-              {subtitle}
-            </p>
-          )}
-        </div>
+      {/* 1. TableHeaderBar: título institucional + acciones superiores */}
+      {mostrarEncabezado && (
+        <div className="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            {title && (
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+                {title}
+              </h2>
+            )}
+            {subtitle && (
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                {subtitle}
+              </p>
+            )}
+          </div>
 
-        <TablePageActions
-          onAdd={onAdd}
-          onExport={onExport}
-          onImport={onImport}
-          addLabel={addLabel}
-        />
-      </div>
+          <TablePageActions
+            onAdd={onAdd}
+            onExport={onExport}
+            onImport={onImport}
+            addLabel={addLabel}
+          />
+        </div>
+      )}
 
       {/* 2. TableToolbar: Búsqueda global separada + Limpiar filtros */}
       <div className="p-3.5 sm:p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 flex flex-wrap items-center justify-between gap-3">
@@ -335,125 +334,20 @@ export function ReusableTable({
         </table>
       </div>
 
-      {/* 4. Pie de Paginación Integrado con Selector de Filas y Números de Página (Pagination.jsx del estándar) */}
-      <nav
-        aria-label="Paginación de tabla"
-        className="flex flex-col lg:flex-row justify-between items-center px-4 py-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 gap-3 text-xs sm:text-sm select-none"
-      >
-        {/* Lado Izquierdo: Selector de Filas por página y conteo de registros */}
-        <div className="flex items-center gap-4 flex-wrap text-slate-600 dark:text-slate-400">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Filas por página:
-            </span>
-            <select
-              value={pageSize}
-              aria-label="Filas por página"
-              onChange={(e) => {
-                setPageSize(Number(e.target.value));
-                setPage(1);
-              }}
-              className="min-h-[44px] md:min-h-0 md:h-8 min-w-[88px] px-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-[#39A900] cursor-pointer shadow-2xs"
-            >
-              {PAGE_SIZE_OPTIONS.map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="text-xs tabular-nums">
-            Mostrando{" "}
-            <span className="font-bold text-slate-900 dark:text-slate-100">
-              {startItem}-{endItem}
-            </span>{" "}
-            de{" "}
-            <span className="font-bold text-slate-900 dark:text-slate-100">
-              {filtered.length}
-            </span>{" "}
-            registros
-            <span className="hidden sm:inline text-slate-400 dark:text-slate-500 ml-1.5">
-              (Pág. {safePage} de {totalPages})
-            </span>
-          </div>
-        </div>
-
-        {/* Lado Derecho: Primera, Anterior, Números, Siguiente, Última */}
-        <div className="flex items-center gap-1 sm:gap-1.5 flex-wrap justify-center">
-          <button
-            type="button"
-            disabled={safePage <= 1}
-            onClick={() => setPage(1)}
-            title="Primera página"
-            aria-label="Primera página"
-            className="min-w-[44px] min-h-[44px] md:size-8 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[#39A900] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-          >
-            <ChevronsLeft className="size-4" aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            disabled={safePage <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            title="Página anterior"
-            aria-label="Página anterior"
-            className="min-w-[44px] min-h-[44px] md:size-8 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[#39A900] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-          >
-            <ChevronLeft className="size-4" aria-hidden="true" />
-          </button>
-
-          <div className="flex items-center gap-1">
-            {pageNumbers.map((pNum, index) =>
-              pNum === "..." ? (
-                <span
-                  key={`ellipsis-${index}`}
-                  className="px-1.5 py-1 text-xs text-slate-400 dark:text-slate-500"
-                >
-                  ...
-                </span>
-              ) : (
-                <button
-                  key={pNum}
-                  type="button"
-                  onClick={() => setPage(pNum)}
-                  aria-label={`Ir a página ${pNum}`}
-                  aria-current={safePage === pNum ? "page" : undefined}
-                  className={`min-h-[44px] min-w-[44px] md:min-h-0 md:h-8 md:min-w-[32px] px-2.5 text-xs font-bold rounded-lg border transition-shadow cursor-pointer tabular-nums ${
-                    safePage === pNum
-                      ? "bg-[#39A900] text-white border-[#39A900] shadow-2xs hover:bg-[#329600]"
-                      : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-700 border-slate-200 dark:border-slate-800"
-                  }`}
-                >
-                  {pNum}
-                </button>
-              )
-            )}
-          </div>
-
-          <button
-            type="button"
-            disabled={safePage >= totalPages}
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            title="Página siguiente"
-            aria-label="Página siguiente"
-            className="min-w-[44px] min-h-[44px] md:size-8 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[#39A900] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-          >
-            <ChevronRight className="size-4" aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            disabled={safePage >= totalPages}
-            onClick={() => setPage(totalPages)}
-            title="Última página"
-            aria-label="Última página"
-            className="min-w-[44px] min-h-[44px] md:size-8 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[#39A900] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-          >
-            <ChevronsRight className="size-4" aria-hidden="true" />
-          </button>
-        </div>
-      </nav>
+      <TablePagination
+        pageSize={pageSize}
+        onPageSizeChange={(size) => {
+          setPageSize(size);
+          setPage(1);
+        }}
+        startItem={startItem}
+        endItem={endItem}
+        totalItems={filtered.length}
+        page={safePage}
+        totalPages={totalPages}
+        pageNumbers={pageNumbers}
+        onPageChange={setPage}
+      />
     </section>
   );
 }

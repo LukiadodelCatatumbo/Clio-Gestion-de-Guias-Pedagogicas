@@ -45,7 +45,7 @@ const subscribeClient = () => () => {};
 const getClientMounted = () => true;
 const getServerMounted = () => false;
 
-export function Header({ onToggleSidebar, isSearchOpen, onOpenSearch, onCloseSearch }) {
+export function Header({ onToggleSidebar }) {
   const isDark = useSyncExternalStore(
     subscribeTheme,
     getThemeSnapshot,
@@ -83,14 +83,31 @@ export function Header({ onToggleSidebar, isSearchOpen, onOpenSearch, onCloseSea
   }, []);
 
   const toggleTheme = useCallback(() => {
-    const next = !document.documentElement.classList.contains("dark");
-    document.documentElement.classList.toggle("dark", next);
-    document.body?.classList.toggle("dark", next);
-    document.documentElement.style.colorScheme = next ? "dark" : "light";
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, next ? "dark" : "light");
-    } catch {
-      // Ignorar restricciones de storage
+    const root = document.documentElement;
+    const next = !root.classList.contains("dark");
+    const aplicarTema = () => {
+      root.classList.add("theme-switching");
+      root.classList.toggle("dark", next);
+      root.style.colorScheme = next ? "dark" : "light";
+      root.dataset.themeReady = "true";
+
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, next ? "dark" : "light");
+      } catch {
+        // Ignorar restricciones de storage
+      }
+
+      window.requestAnimationFrame(() => {
+        root.classList.remove("theme-switching");
+      });
+    };
+
+    // View Transitions evita que el navegador muestre un frame claro entre
+    // la paleta anterior y la nueva. El fallback mantiene el cambio atómico.
+    if (typeof document.startViewTransition === "function") {
+      document.startViewTransition(aplicarTema);
+    } else {
+      aplicarTema();
     }
   }, []);
 
@@ -127,7 +144,7 @@ export function Header({ onToggleSidebar, isSearchOpen, onOpenSearch, onCloseSea
   const showDark = mounted && isDark;
 
   return (
-    <header className="sticky top-0 z-40 h-20 w-full flex items-center justify-between px-2 sm:px-3 lg:px-4 bg-gradient-to-r from-[#39A900] to-lime-600 text-white shadow-md transition-shadow duration-300 motion-reduce:transition-none">
+    <header className="sticky top-0 z-40 h-20 w-full flex items-center justify-between px-2 sm:px-3 lg:px-4 bg-gradient-to-r from-[#39A900] to-lime-600 dark:bg-slate-900 dark:bg-none dark:border-b dark:border-slate-800 text-white shadow-md transition-shadow duration-300 motion-reduce:transition-none">
       {/* Lado Izquierdo: disparador del menú lateral en la esquina + marca Clio + logo SENA */}
       <div className="flex items-center gap-2 sm:gap-4 shrink-0">
         <div className="flex items-center gap-2 sm:gap-3 lg:gap-4 shrink-0">
@@ -144,28 +161,17 @@ export function Header({ onToggleSidebar, isSearchOpen, onOpenSearch, onCloseSea
             href={appConfig.routes?.home || "/dashboard"}
             className="flex items-center gap-2.5 min-h-[44px] select-none group shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-xl"
           >
-            <div className="rounded-xl bg-white ring-1 ring-white/40 p-1.5 shrink-0 shadow-sm flex items-center justify-center transition-transform duration-200 motion-reduce:transition-none group-hover:scale-105">
-              <span
-                role="img"
-                aria-label={`Logo ${appConfig.shortName}`}
-                className="pointer-events-none block size-8 bg-[#39A900]"
-                style={{
-                  WebkitMaskImage: `url(${appConfig.brand?.logoBlack || "/img/logo-clio-mark.svg"})`,
-                  WebkitMaskRepeat: "no-repeat",
-                  WebkitMaskPosition: "center",
-                  WebkitMaskSize: "contain",
-                  maskImage: `url(${appConfig.brand?.logoBlack || "/img/logo-clio-mark.svg"})`,
-                  maskRepeat: "no-repeat",
-                  maskPosition: "center",
-                  maskSize: "contain",
-                }}
+            <div className="size-[4.5rem] shrink-0 rounded-full overflow-hidden p-1 flex items-center justify-center transition-transform duration-200 motion-reduce:transition-none group-hover:scale-105">
+              <Image
+                src={appConfig.brand?.logoBlack || "/img/logo-clio-marca.png"}
+                alt={`Logo ${appConfig.shortName}`}
+                width={72}
+                height={72}
+                className="pointer-events-none size-16 rounded-full object-contain"
               />
             </div>
 
             <div className="hidden sm:block whitespace-nowrap">
-              <span className="block text-xl font-extrabold tracking-tight text-white leading-tight">
-                {appConfig.shortName}
-              </span>
               <span className="block text-[0.6875rem] font-bold text-white/90 leading-tight">
                 {appConfig.tagline}
               </span>
@@ -192,10 +198,7 @@ export function Header({ onToggleSidebar, isSearchOpen, onOpenSearch, onCloseSea
 
       {/* Centro: Búsqueda Global de Módulos (Command Palette / Spotlight, Ctrl+K) */}
       <div className="flex-1 min-w-0 max-w-2xl mx-1.5 sm:mx-6 flex justify-center">
-        <GlobalSearchBar
-          isOpen={isSearchOpen}
-          onClose={onCloseSearch || onOpenSearch}
-        />
+        <GlobalSearchBar />
       </div>
 
       {/* Lado Derecho: Switch Tema (Sol/Luna blanco) + Icono de Usuario */}
@@ -207,13 +210,10 @@ export function Header({ onToggleSidebar, isSearchOpen, onOpenSearch, onCloseSea
           aria-pressed={showDark}
           title={showDark ? "Cambiar a Modo Claro" : "Cambiar a Modo Oscuro"}
           aria-label={showDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
-          className="flex items-center justify-center min-w-[44px] min-h-[44px] md:size-10 rounded-xl text-white hover:bg-white/15 active:scale-95 transition-[background-color,transform] duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+          className="flex items-center justify-center min-w-[44px] min-h-[44px] md:size-10 rounded-xl text-white hover:bg-white/15 dark:hover:bg-slate-800 active:scale-95 transition-[background-color,transform] duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
         >
-          {showDark ? (
-            <Sun className="size-5 text-white transition-transform duration-200 motion-reduce:transition-none" aria-hidden="true" />
-          ) : (
-            <Moon className="size-5 text-white transition-transform duration-200 motion-reduce:transition-none" aria-hidden="true" />
-          )}
+          <Sun className="hidden size-5 text-white transition-transform duration-200 motion-reduce:transition-none dark:block" aria-hidden="true" />
+          <Moon className="block size-5 text-white transition-transform duration-200 motion-reduce:transition-none dark:hidden" aria-hidden="true" />
         </button>
 
         {/* Avatar Circular + Popover de Perfil */}

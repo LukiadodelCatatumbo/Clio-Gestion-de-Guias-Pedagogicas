@@ -18,7 +18,7 @@ const PieImpl = dynamic(() => import("./nivo/PieImpl"), {
  * `[{ id: "Aprendiz", label: "Aprendiz", value: 120 }]`.
  *
  * Solo para composiciones de cinco categorías o menos que suman un total.
- * Para más categorías usar `BarChart` apilado o treemap.
+ * Para más categorías usar `RankingBarChart` (el otro wrapper vivo).
  */
 export default function DonutChart({
   title,

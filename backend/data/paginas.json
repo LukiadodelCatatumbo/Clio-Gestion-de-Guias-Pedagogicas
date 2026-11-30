@@ -251,5 +251,37 @@
     "inhabilitada": false,
     "createdAt": "2026-11-27T16:46:43-05:00",
     "updatedAt": "2026-11-27T16:53:04-05:00"
+  },
+  {
+    "id": "pg-53654af3a1d1770cddefd49793a261ce",
+    "titulo": "Estructuras de Datos y Algoritmos",
+    "descripcion": "",
+    "programa": "Análisis y Desarrollo de Software (ADSO)",
+    "contenido": "",
+    "autor": "lgomez",
+    "estado": "aprobada",
+    "etiquetas": [],
+    "momentos": [
+      {
+        "nombre": "Reflexión inicial",
+        "contenido": "ola"
+      },
+      {
+        "nombre": "Contextualización",
+        "contenido": "opla"
+      },
+      {
+        "nombre": "Apropiación del conocimiento",
+        "contenido": "ola"
+      },
+      {
+        "nombre": "Transferencia del conocimiento",
+        "contenido": "aaa"
+      }
+    ],
+    "comentario": "",
+    "inhabilitada": false,
+    "createdAt": "2026-11-30T11:01:41-05:00",
+    "updatedAt": "2026-11-30T11:04:18-05:00"
   }
 ]

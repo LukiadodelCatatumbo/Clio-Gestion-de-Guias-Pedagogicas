@@ -41,6 +41,7 @@
 }
 
 html {
+  background-color: #f8fafc;
   /* "Tamaño de Tipografía": la barra de accesibilidad escribe html.style.fontSize + data-font-size; todo debe ser rem */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -48,6 +49,11 @@ html {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Evita pintar una paleta incorrecta mientras se leen las preferencias guardadas. */
+html:not([data-theme-ready]) body {
+  visibility: hidden;
 }
 
 html[data-font-size="14px"] { font-size: 14px; }
@@ -60,6 +66,18 @@ body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   min-height: 100vh;
+}
+
+html.dark {
+  background-color: #020617;
+}
+
+/* Fallback para navegadores sin View Transitions: evita frames intermedios. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+  animation: none !important;
 }
 
 /* ==========================================================================
@@ -86,6 +104,30 @@ body {
 .dark body {
   background-color: #020617;
   color: #f8fafc;
+}
+
+/* La transición global se encarga del cambio completo de tema sin mostrar el fondo del navegador. */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 100ms;
+  animation-timing-function: ease-out;
+}
+
+::view-transition-old(root) {
+  animation-name: cambio-tema-salida;
+}
+
+::view-transition-new(root) {
+  animation-name: cambio-tema-entrada;
+}
+
+@keyframes cambio-tema-salida {
+  to { opacity: 0; }
+}
+
+@keyframes cambio-tema-entrada {
+  from { opacity: 0; }
 }
 
 /* ==========================================================================
@@ -130,7 +172,7 @@ body {
 }
 
 .animate-slide-left {
-  animation: slideInLeft 0.3s ease-out forwards;
+  animation: slideInLeft 0.16s ease-out forwards;
 }
 
 @keyframes fadeIn {
@@ -143,7 +185,7 @@ body {
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.25s ease-out forwards;
+  animation: fadeIn 0.14s ease-out forwards;
 }
 
 @keyframes scaleIn {

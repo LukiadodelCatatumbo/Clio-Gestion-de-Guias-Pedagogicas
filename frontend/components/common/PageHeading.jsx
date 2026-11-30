@@ -12,9 +12,6 @@ function buildBreadcrumbForHref(navHref) {
   for (const group of navigationConfig.sidebarGroups || []) {
     for (const item of group.items || []) {
       if (item.href === navHref) {
-        if (group.label && group.label !== "Principal") {
-          crumbs.push({ label: group.label });
-        }
         crumbs.push({ label: item.label });
         return crumbs;
       }
@@ -34,7 +31,8 @@ function buildBreadcrumbForHref(navHref) {
 /**
  * Encabezado de página institucional para vistas con tabla y analítica.
  * Muestra el título H1 + subtítulo a la izquierda, y la miga de pan
- * (`Inicio › Sección › Vista`) junto a las acciones (`TablePageActions`) a la derecha.
+ * (`Inicio › Sección › Vista`) junto a las acciones que cada página pasa en
+ * `actions` (por ejemplo, los badges del visor).
  */
 export function PageHeading({ navHref, title, subtitle, breadcrumb: customBreadcrumb, actions }) {
   const breadcrumb = customBreadcrumb || buildBreadcrumbForHref(navHref);
@@ -57,7 +55,10 @@ export function PageHeading({ navHref, title, subtitle, breadcrumb: customBreadc
           className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400"
         >
           {breadcrumb.map((crumb, index) => (
-            <span key={crumb.href || crumb.label} className="flex items-center gap-1.5">
+            <span
+              key={`${crumb.href || crumb.label}-${index}`}
+              className="flex items-center gap-1.5"
+            >
               {index > 0 && (
                 <ChevronRight
                   className="size-3 text-slate-300 dark:text-slate-600"

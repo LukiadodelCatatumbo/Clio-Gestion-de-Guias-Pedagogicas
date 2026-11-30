@@ -17,8 +17,18 @@ import {
  * - coordinación/superadmin (inhabilitar): Habilitar/Inhabilitar + Eliminar
  * - coordinación (aprobar): Aprobar/Rechazar en revisión, Devolver publicadas
  * - instructor: Editar propias no aprobadas/publicadas y Publicar aprobadas
- * La acción "ver" abre la página de detalle completa (/guias/[id]).
+ * La acción "ver" abre la página de detalle completa (/guias/detalle/?id=…).
  */
+
+/**
+ * Traduce la variante semántica de una acción a la variante que espera
+ * ActionButton (brand/success → primary, ghost → secondary).
+ */
+export function variantBoton(variante) {
+  if (variante === "brand" || variante === "success") return "primary";
+  if (variante === "ghost") return "secondary";
+  return variante;
+}
 
 // El instructor edita sus guías en borrador o revisión; una aprobada espera
 // su publicación (o la devolución de la coordinación).

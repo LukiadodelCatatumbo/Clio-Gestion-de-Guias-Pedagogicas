@@ -13,57 +13,41 @@ import {
 } from "lucide-react";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { PageHeading } from "@/components/common/PageHeading";
+import { PantallaCargando } from "@/components/common/PantallaCargando";
 import { ReusableTable } from "@/components/common/ReusableTable";
 import { TableRowIconButton } from "@/components/common/TableRowIconButton";
 import { KpiStatCard } from "@/components/common/KpiStatCard";
 import DonutChart from "@/components/charts/DonutChart";
 import RankingBarChart from "@/components/charts/RankingBarChart";
-import { useConfirm } from "@/components/providers/ConfirmProvider";
-import { useToast } from "@/components/providers/ToastProvider";
 import { ConfigBadge } from "@/components/app/ConfigBadge";
-import {
-  accionesDisponibles,
-  mensajeConfirmacion,
-} from "@/components/app/accionesGuia";
+import { BadgeInhabilitada } from "@/components/app/BadgeInhabilitada";
+import { accionesDisponibles } from "@/components/app/accionesGuia";
 import { DialogoRechazo } from "@/components/app/DialogoRechazo";
+import { useAccionesGuia } from "@/components/app/useAccionesGuia";
 import { appConfig } from "@/src/config/app.config";
 import { useAuth } from "@/src/context/AuthContext";
-import {
-  aprobarGuia,
-  devolverGuia,
-  eliminarGuia,
-  inhabilitarGuia,
-  listarGuias,
-  obtenerStats,
-  publicarGuia,
-} from "@/src/services/api";
+import { listarGuias, obtenerStats } from "@/src/services/api";
 
 export default function DashboardPage() {
-  const { sesion, permisos, config, catalogo, verificando } = useAuth();
+  const { sesion, sesionCargada, permisos, config, catalogo, verificando } = useAuth();
   const router = useRouter();
-  const { confirm } = useConfirm();
-  const { toast } = useToast();
 
   const [guias, setGuias] = useState([]);
   const [stats, setStats] = useState(null);
   const [cargando, setCargando] = useState(true);
-  const [rechazo, setRechazo] = useState(null); // null | { guia, titulo, mensaje, etiqueta }
 
   // Guard de sesión (cliente): sin sesión activa se desvía al login.
   useEffect(() => {
-    if (!verificando && !sesion) router.replace(appConfig.routes.login);
-  }, [verificando, sesion, router]);
+    if (sesionCargada && !verificando && !sesion) router.replace(appConfig.routes.login);
+  }, [sesionCargada, verificando, sesion, router]);
 
-  const notificar = useCallback(
-    (mensaje, variante = "success") => {
-      toast({
-        title: variante === "success" ? "Listo" : "Atención",
-        message: mensaje,
-        variant: variante,
-      });
-    },
-    [toast],
-  );
+  // Acciones sobre guías compartidas con el visor de detalle: mismos
+  // mensajes, misma confirmación normativa y mismo diálogo de rechazo.
+  const { notificar, rechazo, pedirAccion, ejecutarRechazo, cerrarRechazo } = useAccionesGuia({
+    sesion,
+    recargar: () => cargar(),
+    navegar: (href) => router.push(href),
+  });
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -85,104 +69,6 @@ export default function DashboardPage() {
     if (!sesion) return;
     cargar();
   }, [sesion, cargar]);
-
-  // ---- Acciones por tarjeta (misma semántica y mensajes del front original) ----
-  const ejecutarInhabilitacion = useCallback(
-    async (p) => {
-      const accion = p.inhabilitada ? "habilitar" : "inhabilitar";
-      try {
-        await inhabilitarGuia(p.id, !p.inhabilitada, sesion.token);
-        notificar(`Guía ${accion}da`);
-        await cargar();
-      } catch (err) {
-        notificar(`No se pudo ${accion}: ${err.message}`, "error");
-      }
-    },
-    [sesion, notificar, cargar],
-  );
-
-  const ejecutarAccion = useCallback(
-    async (id, p) => {
-      switch (id) {
-        case "aprobar":
-          try {
-            await aprobarGuia(p.id, sesion.token);
-            notificar("Guía aprobada: el instructor ya puede publicarla");
-            await cargar();
-          } catch (err) {
-            notificar(`No se pudo aprobar: ${err.message}`, "error");
-          }
-          break;
-        case "publicar":
-          try {
-            await publicarGuia(p.id, sesion.token);
-            notificar("Guía publicada");
-            await cargar();
-          } catch (err) {
-            notificar(`No se pudo publicar: ${err.message}`, "error");
-          }
-          break;
-        case "eliminar":
-          try {
-            await eliminarGuia(p.id, sesion.token);
-            notificar("Guía eliminada");
-            await cargar();
-          } catch (err) {
-            notificar(`No se pudo eliminar: ${err.message}`, "error");
-          }
-          break;
-        case "inhabilitar":
-        case "habilitar":
-          await ejecutarInhabilitacion(p);
-          break;
-        default:
-          break;
-      }
-    },
-    [sesion, notificar, cargar, ejecutarInhabilitacion],
-  );
-
-  const pedirAccion = useCallback(
-    async (accion, guia) => {
-      if (accion.href) {
-        router.push(accion.href);
-        return;
-      }
-      if (accion.requiereComentario) {
-        const publicada = guia.estado === "publicada";
-        setRechazo({
-          guia,
-          titulo: publicada ? "Devolver guía publicada" : "Rechazar guía",
-          mensaje: `La guía "${guia.titulo}" volverá a Borrador. Deja por escrito qué debe corregir el instructor.`,
-          etiqueta: publicada ? "Devolver" : "Rechazar",
-        });
-        return;
-      }
-      if (accion.requiereConfirmacion) {
-        const opciones = mensajeConfirmacion(accion.id, guia);
-        if (!opciones) return;
-        const aceptado = await confirm(opciones);
-        if (aceptado) await ejecutarAccion(accion.id, guia);
-        return;
-      }
-      await ejecutarAccion(accion.id, guia);
-    },
-    [router, confirm, ejecutarAccion],
-  );
-
-  const ejecutarRechazo = useCallback(
-    async (p, comentario) => {
-      setRechazo(null);
-      try {
-        await devolverGuia(p.id, comentario, sesion.token);
-        notificar("Guía devuelta al borrador con tu comentario");
-        await cargar();
-      } catch (err) {
-        notificar(`No se pudo devolver: ${err.message}`, "error");
-      }
-    },
-    [sesion, notificar, cargar],
-  );
 
   // ---- Columnas de la tabla Two-Tier (memoizadas: ReusableTable memoiza las filas) ----
   // Los programas con guías salen de /api/stats; el catálogo completo de
@@ -208,11 +94,7 @@ export default function DashboardPage() {
         render: (row) => (
           <div className="flex items-center gap-2 flex-wrap">
             <ConfigBadge estado={row.estado} definiciones={config.estados} />
-            {row.inhabilitada && (
-              <span className="inline-flex items-center rounded-full border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-xs font-bold text-slate-600 dark:text-slate-300">
-                Inhabilitada
-              </span>
-            )}
+            {row.inhabilitada && <BadgeInhabilitada />}
           </div>
         ),
       },
@@ -283,13 +165,8 @@ export default function DashboardPage() {
     [config.estados, programasOptions, permisos, sesion, cargando, pedirAccion],
   );
 
-  if (verificando || !sesion) {
-    return (
-      <div className="min-h-screen grid place-items-center bg-slate-50 dark:bg-slate-950">
-        <Loader2 className="size-8 animate-spin text-[#39A900]" aria-hidden="true" />
-        <span className="sr-only">Cargando sesión…</span>
-      </div>
-    );
+  if (!sesionCargada || verificando || !sesion) {
+    return <PantallaCargando mensaje="Cargando sesión…" />;
   }
 
   const kpis = [
@@ -363,8 +240,6 @@ export default function DashboardPage() {
       </section>
 
       <ReusableTable
-        title="Listado de guías"
-        subtitle="Ver, editar y gestionar el flujo de cada guía (las acciones dependen de tu rol)"
         data={guias}
         columns={columnas}
         isLoading={cargando}
@@ -373,7 +248,6 @@ export default function DashboardPage() {
         emptyDescription="Crea la primera guía con el botón Nueva guía, o ajusta los filtros de búsqueda."
         onAdd={permisos.crear ? () => router.push(appConfig.routes.nuevaGuia) : undefined}
         addLabel="Nueva guía"
-        canAdd={permisos.crear}
       />
 
       {rechazo && (
@@ -381,8 +255,8 @@ export default function DashboardPage() {
           titulo={rechazo.titulo}
           mensaje={rechazo.mensaje}
           etiqueta={rechazo.etiqueta}
-          onConfirmar={(comentario) => ejecutarRechazo(rechazo.guia, comentario)}
-          onCancelar={() => setRechazo(null)}
+          onConfirmar={ejecutarRechazo}
+          onCancelar={cerrarRechazo}
         />
       )}
     </DashboardShell>

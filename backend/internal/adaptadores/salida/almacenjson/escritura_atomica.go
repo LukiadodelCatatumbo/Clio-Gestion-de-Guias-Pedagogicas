@@ -1,9 +1,21 @@
 package almacenjson
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 )
+
+// guardarJSON serializa v con sangría de 2 espacios y lo persiste de forma
+// atómica con permisos 0644. Es la salida común de todos los repositorios
+// del paquete.
+func guardarJSON(path string, v any) error {
+	data, err := json.MarshalIndent(v, "", "  ")
+	if err != nil {
+		return err
+	}
+	return escrituraAtomica(path, data, 0o644)
+}
 
 // escrituraAtomica guarda data en path sin que un corte a mitad de escritura
 // deje el archivo corrupto: escribe a un temporal en el mismo directorio,

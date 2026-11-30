@@ -72,11 +72,11 @@ function leerSesionGuardada() {
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  // Lectura solo en cliente: en el prerender del export estático no hay
-  // localStorage (sesión nula → el login prerenderiza su formulario).
-  const [sesion, setSesion] = useState(() =>
-    typeof window === "undefined" ? null : leerSesionGuardada(),
-  );
+  // El primer render debe ser igual en servidor y navegador. La sesión se
+  // recupera después de montar para evitar diferencias de hidratación por
+  // leer localStorage durante el render inicial.
+  const [sesion, setSesion] = useState(null);
+  const [sesionCargada, setSesionCargada] = useState(false);
   const [config, setConfig] = useState(CONFIG_VACIA);
   const [catalogo, setCatalogo] = useState({ programas: [], temas: {} });
   const [verificando, setVerificando] = useState(false);
@@ -87,6 +87,16 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     sesionRef.current = sesion;
   }, [sesion]);
+
+  useEffect(() => {
+    const guardada = leerSesionGuardada();
+    if (guardada) {
+      navigationConfig.setPermisos(guardada.permisos ?? {});
+      sesionRef.current = guardada;
+      setSesion(guardada);
+    }
+    setSesionCargada(true);
+  }, []);
 
   const cerrarSesion = useCallback(() => {
     const token = sesionRef.current?.token;
@@ -161,8 +171,28 @@ export function AuthProvider({ children }) {
   );
 
   const value = useMemo(
-    () => ({ sesion, permisos, rolLabel, config, catalogo, verificando, login, cerrarSesion }),
-    [sesion, permisos, rolLabel, config, catalogo, verificando, login, cerrarSesion],
+    () => ({
+      sesion,
+      sesionCargada,
+      permisos,
+      rolLabel,
+      config,
+      catalogo,
+      verificando,
+      login,
+      cerrarSesion,
+    }),
+    [
+      sesion,
+      sesionCargada,
+      permisos,
+      rolLabel,
+      config,
+      catalogo,
+      verificando,
+      login,
+      cerrarSesion,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

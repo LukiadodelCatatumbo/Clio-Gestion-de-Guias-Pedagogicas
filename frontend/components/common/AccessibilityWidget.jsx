@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Eye, X, Type, Contrast, Keyboard, RotateCcw, Check } from "lucide-react";
+import { ciclarFocoTab, focoInicial } from "@/components/common/foco";
 
 const FONT_SIZES = [
   { label: "14px Compacta", value: "14px", scaleLabel: "87.5%" },
@@ -246,30 +247,11 @@ export function AccessibilityWidget() {
 
     const prevFocused = document.activeElement;
     const timer = setTimeout(() => {
-      if (panelRef.current) {
-        const focusable = panelRef.current.querySelectorAll(
-          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        );
-        if (focusable.length > 0) focusable[0].focus();
-      }
+      focoInicial(panelRef.current)?.focus();
     }, 50);
 
     const trapFocus = (e) => {
-      if (e.key !== "Tab" || !panelRef.current) return;
-      const focusable = panelRef.current.querySelectorAll(
-        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      );
-      if (focusable.length === 0) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
+      ciclarFocoTab(panelRef.current, e);
     };
 
     window.addEventListener("keydown", trapFocus);
@@ -293,8 +275,8 @@ export function AccessibilityWidget() {
     }
     try {
       window.localStorage.removeItem("app_fontSize");
-            window.localStorage.removeItem("app_highContrast");
-          } catch {
+      window.localStorage.removeItem("app_highContrast");
+    } catch {
       // Ignorar restricciones de storage
     }
   }, []);

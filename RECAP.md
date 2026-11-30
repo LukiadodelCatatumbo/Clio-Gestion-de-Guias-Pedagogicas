@@ -17,9 +17,9 @@ componentes canónicos de la plantilla institucional y gate `check-ap-compliance
 **Marca del aplicativo: Clio** (2026-11-27, piloto para el producto final). La marca vive
 exclusivamente en `frontend/src/config/app.config.js`: `name/shortName` = "Clio", lema
 placeholder "Lema por definir" (pendiente de definición) y logos provisionales
-(`public/img/logo-clio-mark.svg` para la máscara del header y `logo-clio.svg` como base del
-`favicon.ico`). Sustituir por el arte final cuando exista: editar solo appConfig y reemplazar
-los SVG. La identidad institucional SENA se conserva intacta (logos SENA, entidad,
+(`public/img/logo-clio-marca.png` para la marca visible del header y los SVG provisionales
+para la identidad restante). Sustituir por el arte final cuando exista: editar solo appConfig
+y reemplazar los archivos de marca. La identidad institucional SENA se conserva intacta (logos SENA, entidad,
 verde #39A900, MIV 2024 / Res. 1825).
 
 **Política del equipo: NO usar npm, usar pnpm** (por seguridad). `packageManager: "pnpm@11.25.0"`
@@ -80,7 +80,7 @@ sena-pedagogica/
 │   ├── src/config/                    # app.config.js + navigation.js (adaptación)
 │   ├── src/context/AuthContext.jsx    # sesión Bearer (localStorage.sesion) + /api/me
 │   ├── src/services/api.js            # cliente fetch de todos los endpoints REST
-│   ├── tests/                         # workspace pnpm con la suite vitest (34 tests,
+│   ├── tests/                         # workspace pnpm con la suite vitest (35 tests,
 │   │                                  # backend fake sobre fetch + mocks de next/navigation)
 │   ├── public/                        # fonts/inter-variable.woff2, logos SENA, sena-fondo-login.jpg
 │   ├── next.config.mjs                # output: "export", trailingSlash: true
@@ -262,6 +262,36 @@ matrizPermisos = {
 
 ## Estado de pruebas (todo verificado)
 
+- **ACTUALIZACIÓN MÁS RECIENTE (2026-11-30)**:
+  - **Navegación**: "Listado de guías" ahora es una acción directa dentro del grupo
+    "SISTEMA" en `src/config/navigation.js`; "Nueva guía" queda como acción de
+    "GESTIÓN FORMATIVA". Se eliminó el enlace duplicado "Todas las guías".
+  - **Dashboard**: se retiró el encabezado repetido "Listado de guías" del componente
+    `ReusableTable`; la tabla conserva la búsqueda, filtros, paginación y acciones según
+    el rol. El encabezado superior se muestra solo cuando tiene título, descripción o
+    acciones disponibles.
+  - **Hidratación de Next/React**: se corrigió la diferencia entre el HTML del servidor y
+    el navegador causada por leer `localStorage` durante el primer render. `AuthContext`
+    inicia ambos lados con la misma sesión vacía, recupera la sesión después de montar y
+    expone `sesionCargada`; las rutas protegidas esperan ese estado antes de redirigir.
+  - **Validación**: `pnpm test` → **35/35 OK**; `pnpm lint` sin errores; `git diff --check`
+    sin errores. Las advertencias de `unoptimized` y `priority` provienen del mock de
+    `next/image` usado por las pruebas, no de un fallo funcional de la aplicación.
+  - **Detalle de guías**: se eliminó el botón secundario "Editar" que duplicaba la acción
+    "Editar esta guía".
+  - **Marca visible**: el logo de Clio usa `public/img/logo-clio-marca.png`, con fondo
+    transparente y recorte circular en el header, conservando los colores del arte original.
+  - **FOUC/FART del tema**: `public/theme-init.js` se carga de forma síncrona en el `<head>`,
+    aplica el tema antes del primer pintado y marca `data-theme-ready`; mientras tanto el
+    body permanece oculto. El cambio en vivo usa `document.startViewTransition` cuando está
+    disponible, dura 100 ms, fija el fondo de `html/body` y tiene un fallback atómico sin
+    transiciones intermedias. También se eliminó la transición de color del contenedor
+    principal y del header que provocaba el destello claro.
+  - **Panel de accesibilidad**: la apertura lateral se hizo más rápida (`300 ms → 160 ms`)
+    y el fondo (`250 ms → 140 ms`) para que el panel se despliegue sin sensación de lentitud.
+  - **Distribución**: después de los cambios visuales se ejecutó `pnpm build:embed`, por lo
+    que `backend/web/dist` contiene la versión actualizada que sirve el binario Go.
+
 - **REBRANDING "CLIO" + PASADA DE CALIDAD POST-LIMPIEZA (2026-11-27)**: el piloto pasó de
   marca neutralizada a **Clio** (detalles de marca en "Contexto del proyecto") y se
   depuró la plantilla. Cambios:
@@ -441,7 +471,7 @@ matrizPermisos = {
   matriz actualizada (coordinador no crea/edita/elimina; superadmin elimina),
   devolver sin comentario → 400, publicar solo instructor/aprobada/propia, y los de
   robustez previos (atómica, TOCTOU, etiquetas, IDs, migración, XFF).
-- Frontend: `pnpm lint` sin errores; `pnpm test` → **21/21 OK** (login, matriz por rol,
+- Frontend: `pnpm lint` sin errores; `pnpm test` → **35/35 OK** (login, matriz por rol,
   asistente por momentos completo con momentos adicionales y validación de contenido,
   rechazo con comentario visible en tarjeta, aprobación, paginación, toast, Badge, y los
   4 del visor: documento desde tarjeta con autorNombre correcto, window.print del botón
@@ -527,7 +557,7 @@ dependencias nuevas; comentario de devolución dentro del visor, fuera del papel
 - Gate del estándar UI verificado: `check-ap-compliance` 100/100 APPROVED (32/32 detectores
   estáticos, 0 fallos runtime en 6 rutas) tras limpiar `out/` (el validador escanea
   el árbol: no dejar artefactos de build en el proyecto).
-- La suite vitest (34 tests) vive en `frontend/tests/` con mocks de `next/navigation`
+- La suite vitest (35 tests) vive en `frontend/tests/` con mocks de `next/navigation`
   en `tests/src/setup.jsx`; correr con `pnpm test` desde `frontend/`.
 - Las claves demo vuelven a ser la compartida `sena2026` (decisión del usuario);
   los hash bcrypt viven en `data/usuarios.json` (se regeneró al cambiar el esquema).

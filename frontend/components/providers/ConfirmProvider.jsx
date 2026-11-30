@@ -43,6 +43,8 @@ export function ConfirmProvider({ children }) {
     if (isSubmitting) return;
     setIsSubmitting(true);
     try {
+      // onConfirmAction es capacidad del kit estándar sin consumidor en el
+      // piloto (mensajeConfirmacion no la envía); se conserva por plantilla.
       if (config?.onConfirmAction) {
         await config.onConfirmAction();
       }

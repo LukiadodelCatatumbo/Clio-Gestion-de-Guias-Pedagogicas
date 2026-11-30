@@ -56,19 +56,8 @@ func (servicio *ServicioGuias) Listar(texto, estado, programa string, page, limi
 		filtradas = append(filtradas, guia)
 	}
 	total := len(filtradas)
-	if page < 1 {
-		page = 1
-	}
-	if limit < 1 {
-		limit = 12
-	}
-	if limit > 100 {
-		limit = 100
-	}
-	totalPaginas := 0
-	if total > 0 {
-		totalPaginas = (total-1)/limit + 1 // techo de total/limit, sin desborde
-	}
+	page, limit = acotarPaginacion(page, limit, 12, 100)
+	totalPaginas := totalPaginasDe(total, limit)
 	// Una página fuera del rango (o con un valor absurdo del cliente que
 	// desbordaría la multiplicación) devuelve la ventana vacía; como page
 	// sale del rango antes de multiplicar, (page-1)*limit queda acotado.

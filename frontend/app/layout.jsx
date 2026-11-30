@@ -25,37 +25,14 @@ export default function RootLayout({ children }) {
           type="font/woff2"
           crossOrigin="anonymous"
         />
+        {/* El script debe bloquear el primer pintado para evitar FOUC/FART. */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="/theme-init.js" />
       </head>
       <body
         className="antialiased bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100"
         suppressHydrationWarning
       >
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){
-  try {
-    var root = document.documentElement;
-    var theme = localStorage.getItem('theme');
-    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var isDark = theme === 'dark' || (!theme && prefersDark);
-    root.classList.toggle('dark', isDark);
-    if (document.body) document.body.classList.toggle('dark', isDark);
-    root.style.colorScheme = isDark ? 'dark' : 'light';
-
-    var hc = localStorage.getItem('app_highContrast');
-    if (hc === 'true') {
-      root.classList.add('high-contrast');
-    }
-
-    var fs = localStorage.getItem('app_fontSize');
-    if (fs && /^(14|16|18|20)px$/.test(fs)) {
-      root.style.fontSize = fs;
-      root.dataset.fontSize = fs;
-    }
-  } catch(e){}
-})();`,
-          }}
-        />
         <ConfirmProvider>
           <ToastProvider>
             <AuthProvider>{children}</AuthProvider>

@@ -6,8 +6,10 @@ import (
 )
 
 // ServicioAcceso agrupa los casos de uso de autenticación: login (con
-// limitador, verificación bcrypt, creación de sesión y auditoría), logout y
-// cambio administrativo de clave.
+// limitador, verificación bcrypt, creación de sesión y auditoría) y logout.
+// El cambio administrativo de clave (-set-password) va directo al
+// repositorio desde main.go porque es una operación de arranque, no de
+// sesión.
 type ServicioAcceso struct {
 	sesiones  puertos.RepositorioSesiones
 	cuentas   puertos.RepositorioCuentas
@@ -57,10 +59,4 @@ func (servicio *ServicioAcceso) Logout(token string) {
 		servicio.auditoria.Registrar(usuario, dominio.AccionLogout, "")
 	}
 	servicio.sesiones.Eliminar(token)
-}
-
-// CambiarClave reemplaza la clave de una cuenta (uso administrativo con
-// -set-password); el hash se genera con el hasher del adaptador.
-func (servicio *ServicioAcceso) CambiarClave(usuario, clave string) error {
-	return servicio.cuentas.CambiarClave(usuario, servicio.hasher.Hash(clave))
 }

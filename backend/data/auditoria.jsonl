@@ -115,3 +115,32 @@
 {"fecha":"2026-11-27T17:01:13-05:00","usuario":"coordinador","accion":"login"}
 {"fecha":"2026-11-27T17:04:40-05:00","usuario":"coordinador","accion":"logout"}
 {"fecha":"2026-11-27T17:04:48-05:00","usuario":"lgomez","accion":"login"}
+{"fecha":"2026-11-30T09:50:41-05:00","usuario":"lgomez","accion":"login"}
+{"fecha":"2026-11-30T09:57:01-05:00","usuario":"lgomez","accion":"login"}
+{"fecha":"2026-11-30T10:03:33-05:00","usuario":"lgomez","accion":"login"}
+{"fecha":"2026-11-30T10:58:57-05:00","usuario":"lgomez","accion":"login"}
+{"fecha":"2026-11-30T11:01:42-05:00","usuario":"lgomez","accion":"crear","detalle":"Estructuras de Datos y Algoritmos"}
+{"fecha":"2026-11-30T11:01:47-05:00","usuario":"lgomez","accion":"logout"}
+{"fecha":"2026-11-30T11:01:59-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-30T11:03:24-05:00","usuario":"coordinador","accion":"logout"}
+{"fecha":"2026-11-30T11:03:33-05:00","usuario":"lgomez","accion":"login"}
+{"fecha":"2026-11-30T11:03:55-05:00","usuario":"lgomez","accion":"logout"}
+{"fecha":"2026-11-30T11:04:11-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-30T11:04:18-05:00","usuario":"coordinador","accion":"aprobar","detalle":"Estructuras de Datos y Algoritmos"}
+{"fecha":"2026-11-30T11:04:23-05:00","usuario":"coordinador","accion":"logout"}
+{"fecha":"2026-11-30T11:04:31-05:00","usuario":"arestrepo","accion":"login"}
+{"fecha":"2026-11-30T11:06:50-05:00","usuario":"arestrepo","accion":"login"}
+{"fecha":"2026-11-30T11:10:06-05:00","usuario":"arestrepo","accion":"logout"}
+{"fecha":"2026-11-30T11:10:15-05:00","usuario":"superadmin","accion":"login"}
+{"fecha":"2026-11-30T11:31:28-05:00","usuario":"lgomez","accion":"login"}
+{"fecha":"2026-11-30T11:33:13-05:00","usuario":"lgomez","accion":"logout"}
+{"fecha":"2026-11-30T11:33:22-05:00","usuario":"superadmin","accion":"login"}
+{"fecha":"2026-11-30T14:51:16-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-30T14:59:38-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-30T15:04:51-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-30T15:15:47-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-30T15:26:24-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-30T15:31:05-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-30T16:26:37-05:00","usuario":"coordinador","accion":"login"}
+{"fecha":"2026-11-30T16:35:45-05:00","usuario":"lgomez","accion":"login"}
+{"fecha":"2026-11-30T16:39:01-05:00","usuario":"coordinador","accion":"login"}

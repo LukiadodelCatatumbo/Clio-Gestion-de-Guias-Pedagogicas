@@ -28,6 +28,9 @@ export const CHART_SERIES = [
  * Escala secuencial para heatmaps y densidades. Va de superficie a verde
  * primario y cierra en `--primary-hover`, que es el tono oscuro oficial.
  */
+// CHART_SEQUENTIAL, seriesColor y hasChartValue son capacidades del kit de
+// gráficas del estándar sin consumidor en el piloto (solo Donut y Ranking
+// las usan); se conservan para no desviar la plantilla institucional.
 export const CHART_SEQUENTIAL = [
   "#F4FAEC",
   "#D7EDBB",
@@ -74,8 +77,8 @@ export const CHART_MOTION_CONFIG = "gentle";
 export const EMPTY_CHART_LIST = [];
 
 /**
- * Procedencia del dato. Define la etiqueta del badge que pinta `ChartFrame`
- * y `KpiTile`, para que un dato de ejemplo nunca se confunda con uno real.
+ * Procedencia del dato. Define la etiqueta del badge que pinta `ChartFrame`,
+ * para que un dato de ejemplo nunca se confunda con uno real.
  */
 export const CHART_SOURCE_BADGES = {
   remote: {

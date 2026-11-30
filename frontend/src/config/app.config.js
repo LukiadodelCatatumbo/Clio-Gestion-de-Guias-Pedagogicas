@@ -20,7 +20,7 @@ export const appConfig = {
   // Rutas y marcas. Los valores marcados como PLACEHOLDER usan arte
   // provisional de Clio; sustituir por el logo definitivo cuando exista.
   brand: {
-    logoBlack: "/img/logo-clio-mark.svg",
+    logoBlack: "/img/logo-clio-marca.png",
     logoSena: "/img/LogoSena.png",
     logoWhite: "/img/logo-clio-mark.svg",
     logoGreen: "/img/Logo-sena-green.png",

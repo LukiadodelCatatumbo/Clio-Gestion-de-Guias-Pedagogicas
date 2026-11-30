@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
+import { ciclarFocoTab, focoInicial } from "@/components/common/foco";
 
 export function AccessibleDialog({
   open,
@@ -9,6 +10,8 @@ export function AccessibleDialog({
   title,
   description,
   children,
+  // footer y headerAlign son capacidades del kit estándar sin consumidor en
+  // el piloto: se conservan para no desviar la plantilla institucional.
   footer,
   maxWidth = "max-w-screen-sm",
   zIndexClass = "z-[70]",
@@ -29,26 +32,11 @@ export function AccessibleDialog({
         onClose?.();
         return;
       }
-      if (e.key === "Tab" && panel) {
-        const focusables = panel.querySelectorAll(
-          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        );
-        if (!focusables.length) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
+      if (e.key === "Tab") ciclarFocoTab(panel, e);
     };
 
     document.addEventListener("keydown", handleKeyDown);
-    const firstCtrl = panel?.querySelector("input, select, textarea, button");
-    firstCtrl?.focus();
+    focoInicial(panel)?.focus();
 
     return () => {
       document.removeEventListener("keydown", handleKeyDown);

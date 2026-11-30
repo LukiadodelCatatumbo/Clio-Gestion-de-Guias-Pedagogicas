@@ -112,17 +112,18 @@ export function generarPaginas(n) {
 
 // Registros de auditoría en orden cronológico (el más reciente, al final).
 export const REGISTROS_BASE = [
-  { fecha: "2026-11-27T09:00:00Z", usuario: "cmendoza", accion: "crear", detalle: "Fundamentos de Programación" },
-  { fecha: "2026-11-27T09:05:00Z", usuario: "coordinador", accion: "aprobar", detalle: "Fundamentos de Programación" },
-  { fecha: "2026-11-27T09:10:00Z", usuario: "cmendoza", accion: "publicar", detalle: "Fundamentos de Programación" },
-  { fecha: "2026-11-27T09:15:00Z", usuario: "coordinador", accion: "login", detalle: "" },
-  { fecha: "2026-11-27T09:20:00Z", usuario: "jpalacios", accion: "login_fallido", detalle: "" },
+  { fecha: "2026-11-27T09:00:00Z", usuario: "cmendoza", rol: "instructor", accion: "crear", detalle: "Fundamentos de Programación" },
+  { fecha: "2026-11-27T09:05:00Z", usuario: "coordinador", rol: "coordinador", accion: "aprobar", detalle: "Fundamentos de Programación" },
+  { fecha: "2026-11-27T09:10:00Z", usuario: "cmendoza", rol: "instructor", accion: "publicar", detalle: "Fundamentos de Programación" },
+  { fecha: "2026-11-27T09:15:00Z", usuario: "coordinador", rol: "coordinador", accion: "login", detalle: "" },
+  { fecha: "2026-11-27T09:20:00Z", usuario: "jpalacios", rol: "instructor", accion: "login_fallido", detalle: "" },
 ]
 
 export function generarRegistros(n) {
   return Array.from({ length: n }, (_, i) => ({
     fecha: `2026-11-27T09:${String(i).padStart(2, "0")}:00Z`,
     usuario: i % 2 ? "coordinador" : "cmendoza",
+    rol: i % 2 ? "coordinador" : "instructor",
     accion: "editar",
     detalle: `Guía de prueba ${i + 1}`,
   }))

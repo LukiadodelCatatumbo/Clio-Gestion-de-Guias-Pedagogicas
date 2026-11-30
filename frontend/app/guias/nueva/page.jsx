@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { PageHeading } from "@/components/common/PageHeading";
+import { PantallaCargando } from "@/components/common/PantallaCargando";
 import { useToast } from "@/components/providers/ToastProvider";
 import { AsistenteGuia } from "@/components/app/AsistenteGuia";
 import { appConfig } from "@/src/config/app.config";
@@ -15,14 +15,20 @@ import { crearGuia } from "@/src/services/api";
 // URL propia, no es un modal). El guardado POST /api/paginas conserva el
 // contrato REST intacto.
 export default function NuevaGuiaPage() {
-  const { sesion, permisos, config, catalogo, verificando } = useAuth();
+  const { sesion, sesionCargada, permisos, config, catalogo, verificando } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
 
+  // Guard de sesión (cliente): sin sesión se desvía al login (igual que el
+  // resto de páginas); con sesión pero sin permiso de crear, al panel.
   useEffect(() => {
-    if (verificando || !sesion) return;
+    if (!sesionCargada || verificando) return;
+    if (!sesion) {
+      router.replace(appConfig.routes.login);
+      return;
+    }
     if (!permisos.crear) router.replace(appConfig.routes.home);
-  }, [verificando, sesion, permisos, router]);
+  }, [sesionCargada, verificando, sesion, permisos, router]);
 
   const alGuardar = useCallback(
     async (datos) => {
@@ -35,13 +41,8 @@ export default function NuevaGuiaPage() {
 
   const alCerrar = useCallback(() => router.push(appConfig.routes.home), [router]);
 
-  if (verificando || !sesion || !permisos.crear) {
-    return (
-      <div className="min-h-screen grid place-items-center bg-slate-50 dark:bg-slate-950">
-        <Loader2 className="size-8 animate-spin text-[#39A900]" aria-hidden="true" />
-        <span className="sr-only">Cargando…</span>
-      </div>
-    );
+  if (!sesionCargada || verificando || !sesion || !permisos.crear) {
+    return <PantallaCargando mensaje="Cargando…" />;
   }
 
   return (

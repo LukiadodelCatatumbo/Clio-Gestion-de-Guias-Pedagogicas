@@ -22,21 +22,11 @@ export function useDirtyStateGuard({ isDirty = false, onClose, isOpen = true }) 
     setShowDiscardModal(false);
   }, []);
 
-  const handleBackdropClick = useCallback(
-    (e) => {
-      if (e.target === e.currentTarget) {
-        handleAttemptClose();
-      }
-    },
-    [handleAttemptClose]
-  );
-
   return {
     showDiscardModal,
     handleAttemptClose,
     confirmDiscard,
     cancelDiscard,
-    handleBackdropClick,
   };
 }
 

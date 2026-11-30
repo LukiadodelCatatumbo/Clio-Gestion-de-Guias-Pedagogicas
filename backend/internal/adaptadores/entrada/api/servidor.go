@@ -154,10 +154,8 @@ func registrarRutasGuias(mux *http.ServeMux, deps Dependencias) {
 		for _, guia := range lista.Guias {
 			vistas = append(vistas, vista(deps.Cuentas, guia))
 		}
-		writeJSON(w, http.StatusOK, map[string]any{
-			"paginas": vistas, "total": lista.Total, "page": lista.Page,
-			"limit": lista.Limit, "totalPaginas": lista.TotalPaginas,
-		})
+		writeJSON(w, http.StatusOK, envelopePaginado(
+			"paginas", vistas, lista.Total, lista.Page, lista.Limit, lista.TotalPaginas))
 	})
 
 	mux.HandleFunc("GET /api/paginas/{id}", func(w http.ResponseWriter, r *http.Request) {
@@ -180,7 +178,7 @@ func registrarRutasGuias(mux *http.ServeMux, deps Dependencias) {
 				return
 			}
 			actualizada, err := deps.Guias.Editar(usuario, r.PathValue("id"), guia)
-			responderResultadoGuia(w, deps, http.StatusOK, actualizada, err, "no se pudo guardar")
+			responderResultadoGuia(w, deps, http.StatusOK, actualizada, err, msgGuardadoFallido)
 		}))
 
 	mux.Handle("POST /api/paginas/{id}/aprobar", exigePermiso(deps.Sesiones, deps.Cuentas, dominio.AccionAprobar,
@@ -219,10 +217,8 @@ func registrarRutasConsulta(mux *http.ServeMux, deps Dependencias) {
 				SinSesion: !dominio.VeAuditoriaCompleta(usuario.Rol),
 			}
 			lista := deps.Consulta.RegistrosAuditoria(filtro)
-			writeJSON(w, http.StatusOK, map[string]any{
-				"registros": lista.Registros, "total": lista.Total, "page": lista.Page,
-				"limit": lista.Limit, "totalPaginas": lista.TotalPaginas,
-			})
+			writeJSON(w, http.StatusOK, envelopePaginado(
+				"registros", lista.Registros, lista.Total, lista.Page, lista.Limit, lista.TotalPaginas))
 		}))
 	mux.HandleFunc("GET /api/temas", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, deps.Consulta.Catalogo())
@@ -239,6 +235,12 @@ func registrarRutasConsulta(mux *http.ServeMux, deps Dependencias) {
 }
 
 // Estas funciones permiten reutilizar la respuesta HTTP común de las guías.
+
+// msgGuardadoFallido es el mensaje del 500 genérico cuando un caso de uso de
+// mutación falla de forma inesperada (los errores de negocio llevan su
+// propio mensaje vía responderError).
+const msgGuardadoFallido = "no se pudo guardar"
+
 type guardarGuiaFn func(dominio.Usuario, dominio.Guia) (dominio.Guia, error)
 type accionGuiaFn func(dominio.Usuario, string) (dominio.Guia, error)
 
@@ -249,14 +251,14 @@ func guardarGuia(deps Dependencias, status int, guardar guardarGuiaFn) handlerCo
 			return
 		}
 		guardada, err := guardar(usuario, guia)
-		responderResultadoGuia(w, deps, status, guardada, err, "no se pudo guardar")
+		responderResultadoGuia(w, deps, status, guardada, err, msgGuardadoFallido)
 	}
 }
 
 func accionGuia(deps Dependencias, ejecutar accionGuiaFn) handlerConUsuario {
 	return func(w http.ResponseWriter, r *http.Request, usuario dominio.Usuario) {
 		guia, err := ejecutar(usuario, r.PathValue("id"))
-		responderResultadoGuia(w, deps, http.StatusOK, guia, err, "no se pudo guardar")
+		responderResultadoGuia(w, deps, http.StatusOK, guia, err, msgGuardadoFallido)
 	}
 }
 
@@ -269,7 +271,7 @@ func devolverGuia(deps Dependencias) handlerConUsuario {
 			return
 		}
 		guia, err := deps.Guias.Devolver(usuario, r.PathValue("id"), cuerpo.Comentario)
-		responderResultadoGuia(w, deps, http.StatusOK, guia, err, "no se pudo guardar")
+		responderResultadoGuia(w, deps, http.StatusOK, guia, err, msgGuardadoFallido)
 	}
 }
 
@@ -282,7 +284,7 @@ func inhabilitarGuia(deps Dependencias) handlerConUsuario {
 			return
 		}
 		guia, err := deps.Guias.Inhabilitar(usuario, r.PathValue("id"), cuerpo.Inhabilitada)
-		responderResultadoGuia(w, deps, http.StatusOK, guia, err, "no se pudo guardar")
+		responderResultadoGuia(w, deps, http.StatusOK, guia, err, msgGuardadoFallido)
 	}
 }
 
@@ -332,4 +334,13 @@ func responderErrorLogin(w http.ResponseWriter, err error) {
 
 func tokenDe(r *http.Request) string {
 	return strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+}
+
+// envelopePaginado arma la respuesta estándar de los listados paginados:
+// la clave para los ítems + total, página, límite y total de páginas.
+func envelopePaginado(clave string, items any, total, page, limit, totalPaginas int) map[string]any {
+	return map[string]any{
+		clave: items, "total": total, "page": page,
+		"limit": limit, "totalPaginas": totalPaginas,
+	}
 }

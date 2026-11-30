@@ -13,7 +13,6 @@
 
 import {
   Home,
-  BookOpen,
   FileText,
   FilePlus2,
   ScrollText,
@@ -35,29 +34,24 @@ export const navigationConfig = {
         category: null,
         items: [{ label: "Inicio", href: "/dashboard", icon: Home }],
       },
-      {
-        category: "GESTIÓN FORMATIVA",
-        items:
-          p.crear || p.editar
-            ? [
-                {
-                  label: "Guías pedagógicas",
-                  icon: BookOpen,
-                  children: [
-                    { label: "Todas las guías", href: "/dashboard", icon: FileText },
-                    { label: "Nueva guía", href: "/guias/nueva", icon: FilePlus2 },
-                  ],
-                },
-              ]
-            : [{ label: "Guías pedagógicas", href: "/dashboard", icon: BookOpen }],
-      },
     ];
-    if (p.auditoria) {
+
+    if (p.crear) {
       grupos.push({
-        category: "SISTEMA",
-        items: [{ label: "Auditoría", href: "/auditoria", icon: ScrollText }],
+        category: "GESTIÓN FORMATIVA",
+        items: [{ label: "Nueva guía", href: "/guias/nueva", icon: FilePlus2 }],
       });
     }
+
+    const accionesSistema = [
+      { label: "Listado de guías", href: "/dashboard", icon: FileText },
+    ];
+
+    if (p.auditoria) {
+      accionesSistema.push({ label: "Auditoría", href: "/auditoria", icon: ScrollText });
+    }
+
+    grupos.push({ category: "SISTEMA", items: accionesSistema });
     return grupos;
   },
 

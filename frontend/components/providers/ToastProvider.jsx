@@ -96,6 +96,8 @@ export function ToastProvider({ children }) {
                     {t.message}
                   </p>
                 )}
+                {/* action es capacidad del kit estándar sin consumidor en
+                    el piloto: nadie pasa addToast({ action }) hoy. */}
                 {t.action && (
                   <div className="mt-1.5">
                     <button

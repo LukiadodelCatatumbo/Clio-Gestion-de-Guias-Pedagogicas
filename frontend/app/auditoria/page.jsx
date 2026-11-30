@@ -5,11 +5,15 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Inbox, Loader2 } from "lucide-react";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { PageHeading } from "@/components/common/PageHeading";
+import { PantallaCargando } from "@/components/common/PantallaCargando";
 import { StandardInput } from "@/components/common/StandardInput";
 import { ConfigBadge } from "@/components/app/ConfigBadge";
 import { appConfig } from "@/src/config/app.config";
 import { useAuth } from "@/src/context/AuthContext";
 import { formatoFecha, listarAuditoria } from "@/src/services/api";
+
+const columnasAuditoria =
+  "grid grid-cols-[minmax(9rem,auto)_minmax(7rem,1fr)_minmax(10rem,1.2fr)_minmax(12rem,1fr)_minmax(14rem,2fr)] items-center gap-x-4";
 
 /**
  * Registro de auditoría (GET /api/auditoria, permiso "auditoria": coordinación
@@ -21,7 +25,7 @@ import { formatoFecha, listarAuditoria } from "@/src/services/api";
  * recibe además los eventos de sesión (verSesiones).
  */
 export default function AuditoriaPage() {
-  const { sesion, permisos, config, verificando } = useAuth();
+  const { sesion, sesionCargada, permisos, config, verificando } = useAuth();
   const router = useRouter();
   const [registros, setRegistros] = useState([]);
   const [total, setTotal] = useState(0);
@@ -37,13 +41,13 @@ export default function AuditoriaPage() {
   // Guard de sesión y de permiso: la auditoría solo existe para quien trae la
   // acción "auditoria" en la matriz del backend.
   useEffect(() => {
-    if (!verificando && !sesion) router.replace(appConfig.routes.login);
-  }, [verificando, sesion, router]);
+    if (sesionCargada && !verificando && !sesion) router.replace(appConfig.routes.login);
+  }, [sesionCargada, verificando, sesion, router]);
 
   useEffect(() => {
-    if (verificando || !sesion) return;
+    if (!sesionCargada || verificando || !sesion) return;
     if (!permisos.auditoria) router.replace(appConfig.routes.home);
-  }, [verificando, sesion, permisos, router]);
+  }, [sesionCargada, verificando, sesion, permisos, router]);
 
   // Consulta con debounce de 300 ms (mismo ritmo que la búsqueda de guías).
   useEffect(() => {
@@ -83,13 +87,8 @@ export default function AuditoriaPage() {
     setPagina(1);
   }, []);
 
-  if (verificando || !sesion || !permisos.auditoria) {
-    return (
-      <div className="min-h-screen grid place-items-center bg-slate-50 dark:bg-slate-950">
-        <Loader2 className="size-8 animate-spin text-[#39A900]" aria-hidden="true" />
-        <span className="sr-only">Cargando…</span>
-      </div>
-    );
+  if (!sesionCargada || verificando || !sesion || !permisos.auditoria) {
+    return <PantallaCargando mensaje="Cargando…" />;
   }
 
   // Catálogo de acciones visible para este rol: el superadministrador añade
@@ -167,27 +166,44 @@ export default function AuditoriaPage() {
             </span>
           </div>
         ) : (
-          <ul className="divide-y divide-slate-100 dark:divide-slate-800/80">
-            {registros.map((r, i) => (
-              <li
-                key={`${r.fecha}-${r.usuario}-${r.accion}-${i}`}
-                className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors motion-reduce:transition-none"
+          <div className="overflow-x-auto">
+            <div className="min-w-[760px]">
+              <div
+                className={`${columnasAuditoria} px-4 py-3 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300`}
               >
-                <ConfigBadge estado={r.accion} definiciones={accionesPanel} />
-                <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                  {r.usuario}
-                </span>
-                <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                  {formatoFecha(r.fecha)}
-                </span>
-                {r.detalle && (
-                  <span className="text-xs text-slate-500 dark:text-slate-400 min-w-0 truncate">
-                    {r.detalle}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
+                <span>Acción</span>
+                <span>Usuario</span>
+                <span>Rol del usuario</span>
+                <span>Fecha</span>
+                <span>Detalle</span>
+              </div>
+
+              <ul className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                {registros.map((r, i) => (
+                  <li
+                    key={`${r.fecha}-${r.usuario}-${r.accion}-${i}`}
+                    className={`${columnasAuditoria} px-4 py-3 hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors motion-reduce:transition-none`}
+                  >
+                    <div className="min-w-0">
+                      <ConfigBadge estado={r.accion} definiciones={accionesPanel} />
+                    </div>
+                    <span className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                      {r.usuario}
+                    </span>
+                    <span className="text-xs text-slate-600 dark:text-slate-300 truncate">
+                      {config.roles?.[r.rol] || r.rol || "—"}
+                    </span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">
+                      {formatoFecha(r.fecha)}
+                    </span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400 min-w-0 truncate">
+                      {r.detalle || "—"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         )}
 
         {!cargando && total > 0 && (

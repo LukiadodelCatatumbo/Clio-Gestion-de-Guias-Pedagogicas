@@ -15,10 +15,6 @@ type ServicioConsulta struct {
 	mostrarDemo bool
 }
 
-func NewServicioConsulta(cuentas puertos.RepositorioCuentas, auditoria puertos.Auditoria, claveDemo string) *ServicioConsulta {
-	return NewServicioConsultaConDemo(cuentas, auditoria, claveDemo, true)
-}
-
 // NewServicioConsultaConDemo controla si /api/config debe publicar la
 // información de demostración. En producción debe ser false.
 func NewServicioConsultaConDemo(cuentas puertos.RepositorioCuentas, auditoria puertos.Auditoria, claveDemo string, mostrarDemo bool) *ServicioConsulta {
@@ -95,14 +91,12 @@ func (servicio *ServicioConsulta) Instructores() []dominio.AutorInfo {
 // y topes, como en Listar); el permiso de consulta lo controla el
 // middleware con la matriz.
 func (servicio *ServicioConsulta) RegistrosAuditoria(filtro dominio.FiltroAuditoria) dominio.ListaAuditoria {
-	if filtro.Page < 1 {
-		filtro.Page = 1
+	filtro.Page, filtro.Limit = acotarPaginacion(filtro.Page, filtro.Limit, 50, 500)
+	lista := servicio.auditoria.Consultar(filtro)
+	for i := range lista.Registros {
+		if cuenta, encontrada := servicio.cuentas.PorNombre(lista.Registros[i].Usuario); encontrada {
+			lista.Registros[i].Rol = cuenta.Rol
+		}
 	}
-	if filtro.Limit < 1 {
-		filtro.Limit = 50
-	}
-	if filtro.Limit > 500 {
-		filtro.Limit = 500
-	}
-	return servicio.auditoria.Consultar(filtro)
+	return lista
 }

@@ -6,28 +6,17 @@ import Link from "next/link";
 import { ArrowLeft, CornerUpLeft, Download, Loader2, Pencil } from "lucide-react";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { PageHeading } from "@/components/common/PageHeading";
+import { PantallaCargando } from "@/components/common/PantallaCargando";
 import { ActionButton } from "@/components/common/ActionButton";
-import { useConfirm } from "@/components/providers/ConfirmProvider";
-import { useToast } from "@/components/providers/ToastProvider";
 import { ConfigBadge } from "@/components/app/ConfigBadge";
-import {
-  accionesDisponibles,
-  mensajeConfirmacion,
-  puedeEditar,
-} from "@/components/app/accionesGuia";
+import { BadgeInhabilitada } from "@/components/app/BadgeInhabilitada";
+import { accionesDisponibles, puedeEditar, variantBoton } from "@/components/app/accionesGuia";
 import { DialogoRechazo } from "@/components/app/DialogoRechazo";
+import { useAccionesGuia } from "@/components/app/useAccionesGuia";
 import { VistaPreviaGuia } from "@/components/app/VistaPreviaGuia";
 import { appConfig } from "@/src/config/app.config";
-import { formatoFecha } from "@/src/services/api";
+import { formatoFecha, obtenerGuia } from "@/src/services/api";
 import { useAuth } from "@/src/context/AuthContext";
-import {
-  aprobarGuia,
-  devolverGuia,
-  eliminarGuia,
-  inhabilitarGuia,
-  obtenerGuia,
-  publicarGuia,
-} from "@/src/services/api";
 
 /**
  * Visor de guía como página completa (/guias/detalle/?id=…): documento
@@ -40,18 +29,15 @@ import {
  * archivo estático que el binario Go sirve directo).
  */
 function VisorGuia() {
-  const { sesion, permisos, config, verificando } = useAuth();
+  const { sesion, sesionCargada, permisos, config, verificando } = useAuth();
   const id = useSearchParams().get("id");
   const router = useRouter();
-  const { confirm } = useConfirm();
-  const { toast } = useToast();
   const [guia, setGuia] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
-  const [rechazo, setRechazo] = useState(null); // null | { titulo, mensaje, etiqueta }
 
   useEffect(() => {
-    if (!sesion && !verificando) return;
+    if (!sesionCargada || (!sesion && !verificando)) return;
     if (!id) {
       setError("Falta el identificador de la guía en la URL (?id=…).");
       setCargando(false);
@@ -73,12 +59,12 @@ function VisorGuia() {
     return () => {
       vigente = false;
     };
-  }, [id, sesion, verificando]);
+  }, [id, sesionCargada, sesion, verificando]);
 
   // Guard de sesión (cliente): sin sesión activa se desvía al login.
   useEffect(() => {
-    if (!verificando && !sesion) router.replace(appConfig.routes.login);
-  }, [verificando, sesion, router]);
+    if (sesionCargada && !verificando && !sesion) router.replace(appConfig.routes.login);
+  }, [sesionCargada, verificando, sesion, router]);
 
   const recargar = useCallback(async () => {
     try {
@@ -88,94 +74,17 @@ function VisorGuia() {
     }
   }, [id]);
 
-  const notificar = useCallback(
-    (mensaje, variante = "success") => {
-      toast({
-        title: variante === "success" ? "Listo" : "Atención",
-        message: mensaje,
-        variant: variante,
-      });
-    },
-    [toast],
-  );
+  // Acciones compartidas con el panel: al eliminar se sale al panel porque
+  // el documento ya no existe.
+  const { rechazo, pedirAccion, ejecutarRechazo, cerrarRechazo } = useAccionesGuia({
+    sesion,
+    recargar: () => recargar(),
+    navegar: (href) => router.push(href),
+    alEliminar: () => router.push(appConfig.routes.home),
+  });
 
-  const pedirAccion = useCallback(
-    async (accion) => {
-      if (!guia) return;
-      if (accion.href) {
-        router.push(accion.href);
-        return;
-      }
-      if (accion.requiereComentario) {
-        const publicada = guia.estado === "publicada";
-        setRechazo({
-          titulo: publicada ? "Devolver guía publicada" : "Rechazar guía",
-          mensaje: `La guía "${guia.titulo}" volverá a Borrador. Deja por escrito qué debe corregir el instructor.`,
-          etiqueta: publicada ? "Devolver" : "Rechazar",
-        });
-        return;
-      }
-      if (accion.requiereConfirmacion) {
-        const opciones = mensajeConfirmacion(accion.id, guia);
-        if (!opciones) return;
-        const aceptado = await confirm(opciones);
-        if (!aceptado) return;
-      }
-      // Disparo de la mutación con el mismo feedback del front original.
-      try {
-        switch (accion.id) {
-          case "aprobar":
-            await aprobarGuia(guia.id, sesion.token);
-            notificar("Guía aprobada: el instructor ya puede publicarla");
-            break;
-          case "publicar":
-            await publicarGuia(guia.id, sesion.token);
-            notificar("Guía publicada");
-            break;
-          case "eliminar":
-            await eliminarGuia(guia.id, sesion.token);
-            notificar("Guía eliminada");
-            router.push(appConfig.routes.home);
-            return;
-          case "inhabilitar":
-          case "habilitar": {
-            const verbo = guia.inhabilitada ? "habilitar" : "inhabilitar";
-            await inhabilitarGuia(guia.id, !guia.inhabilitada, sesion.token);
-            notificar(`Guía ${verbo}da`);
-            break;
-          }
-          default:
-            break;
-        }
-        await recargar();
-      } catch (err) {
-        notificar(`No se pudo completar la acción: ${err.message}`, "error");
-      }
-    },
-    [guia, sesion, confirm, notificar, recargar, router],
-  );
-
-  const ejecutarRechazo = useCallback(
-    async (comentario) => {
-      setRechazo(null);
-      try {
-        await devolverGuia(guia.id, comentario, sesion.token);
-        notificar("Guía devuelta al borrador con tu comentario");
-        await recargar();
-      } catch (err) {
-        notificar(`No se pudo devolver: ${err.message}`, "error");
-      }
-    },
-    [guia, sesion, notificar, recargar],
-  );
-
-  if (verificando || (!sesion && !error)) {
-    return (
-      <div className="min-h-screen grid place-items-center bg-slate-50 dark:bg-slate-950">
-        <Loader2 className="size-8 animate-spin text-[#39A900]" aria-hidden="true" />
-        <span className="sr-only">Cargando la guía…</span>
-      </div>
-    );
+  if (!sesionCargada || verificando || (!sesion && !error)) {
+    return <PantallaCargando mensaje="Cargando la guía…" />;
   }
 
   if (cargando) {
@@ -205,7 +114,11 @@ function VisorGuia() {
     );
   }
 
-  const acciones = accionesDisponibles(guia, permisos, sesion).filter((a) => a.id !== "ver");
+  // La edición ya tiene un botón principal junto al encabezado; no repetirla
+  // en la barra de acciones del documento.
+  const acciones = accionesDisponibles(guia, permisos, sesion).filter(
+    (a) => a.id !== "ver" && a.id !== "editar",
+  );
   const datos = {
     titulo: guia.titulo,
     programa: guia.programa,
@@ -226,11 +139,7 @@ function VisorGuia() {
         actions={
           <div className="flex items-center gap-2">
             <ConfigBadge estado={guia.estado} definiciones={config.estados} />
-            {guia.inhabilitada && (
-              <span className="inline-flex items-center rounded-full border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-xs font-bold text-slate-600 dark:text-slate-300">
-                Inhabilitada
-              </span>
-            )}
+            {guia.inhabilitada && <BadgeInhabilitada />}
           </div>
         }
       />
@@ -259,17 +168,7 @@ function VisorGuia() {
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div className="flex flex-wrap gap-2">
           {acciones.map((a) => (
-            <ActionButton
-              key={a.id}
-              variant={
-                a.variant === "brand" || a.variant === "success"
-                  ? "primary"
-                  : a.variant === "ghost"
-                    ? "secondary"
-                    : a.variant
-              }
-              onClick={() => pedirAccion(a)}
-            >
+            <ActionButton key={a.id} variant={variantBoton(a.variant)} onClick={() => pedirAccion(a, guia)}>
               {a.label}
             </ActionButton>
           ))}
@@ -291,7 +190,7 @@ function VisorGuia() {
           mensaje={rechazo.mensaje}
           etiqueta={rechazo.etiqueta}
           onConfirmar={ejecutarRechazo}
-          onCancelar={() => setRechazo(null)}
+          onCancelar={cerrarRechazo}
         />
       )}
     </DashboardShell>
@@ -300,14 +199,7 @@ function VisorGuia() {
 
 export default function VerGuiaPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen grid place-items-center bg-slate-50 dark:bg-slate-950">
-          <Loader2 className="size-8 animate-spin text-[#39A900]" aria-hidden="true" />
-          <span className="sr-only">Cargando…</span>
-        </div>
-      }
-    >
+    <Suspense fallback={<PantallaCargando mensaje="Cargando…" />}>
       <VisorGuia />
     </Suspense>
   );

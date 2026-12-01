@@ -26,11 +26,20 @@ type EstadoDef struct {
 }
 
 // DefinicionEstados describe los estados del flujo de publicación.
-var DefinicionEstados = map[string]EstadoDef{
+var definicionEstados = map[string]EstadoDef{
 	EstadoBorrador:  {Label: "Borrador", Color: "#b0b8c4"},
 	EstadoRevision:  {Label: "En revisión", Color: "#ff9d2e"},
 	EstadoAprobada:  {Label: "Aprobada", Color: "#00a3af"},
 	EstadoPublicada: {Label: "Publicada", Color: "#39a900"},
+}
+
+// DefinicionEstados devuelve una copia de la presentación de los estados.
+func DefinicionEstados() map[string]EstadoDef {
+	copia := make(map[string]EstadoDef, len(definicionEstados))
+	for estado, definicion := range definicionEstados {
+		copia[estado] = definicion
+	}
+	return copia
 }
 
 // Momento es una sección del contenido pedagógico de la guía (formato

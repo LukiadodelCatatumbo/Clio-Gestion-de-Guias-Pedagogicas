@@ -15,7 +15,7 @@ const (
 // guías con su etiqueta y color para el panel del frontend (misma forma que
 // los estados del flujo). Es la fuente de verdad compartida vía
 // GET /api/config: el frontend no replica estos valores.
-var DefinicionAccionesAuditoria = map[string]EstadoDef{
+var definicionAccionesAuditoria = map[string]EstadoDef{
 	AccionCrear:       {Label: "Creó una guía", Color: "#39a900"},
 	AccionEditar:      {Label: "Editó una guía", Color: "#00a3af"},
 	AccionAprobar:     {Label: "Aprobó una guía", Color: "#00a3af"},
@@ -30,17 +30,39 @@ var DefinicionAccionesAuditoria = map[string]EstadoDef{
 // registro. Se exponen aparte porque no todos los roles los consultan:
 // la coordinación sigue el flujo académico de las guías y los eventos de
 // sesión solo interesan al superadministrador (su vista de seguridad).
-var DefinicionAccionesSesion = map[string]EstadoDef{
+var definicionAccionesSesion = map[string]EstadoDef{
 	AccionLogin:        {Label: "Inició sesión", Color: "#b0b8c4"},
 	AccionLoginFallido: {Label: "Login fallido", Color: "#d9534f"},
 	AccionLogout:       {Label: "Cerró sesión", Color: "#b0b8c4"},
 }
 
+// DefinicionAccionesAuditoria devuelve una copia de las acciones de negocio.
+func DefinicionAccionesAuditoria() map[string]EstadoDef {
+	return copiarDefinicionesEstado(definicionAccionesAuditoria)
+}
+
+// DefinicionAccionesSesion devuelve una copia de las acciones de sesión.
+func DefinicionAccionesSesion() map[string]EstadoDef {
+	return copiarDefinicionesEstado(definicionAccionesSesion)
+}
+
+func copiarDefinicionesEstado(origen map[string]EstadoDef) map[string]EstadoDef {
+	copia := make(map[string]EstadoDef, len(origen))
+	for clave, definicion := range origen {
+		copia[clave] = definicion
+	}
+	return copia
+}
+
 // EsAccionDeSesion dice si la acción es un evento de autenticación
 // (login, login_fallido, logout) y no una acción sobre guías.
 func EsAccionDeSesion(accion string) bool {
-	_, es := DefinicionAccionesSesion[accion]
-	return es
+	switch accion {
+	case AccionLogin, AccionLoginFallido, AccionLogout:
+		return true
+	default:
+		return false
+	}
 }
 
 // VeAuditoriaCompleta dice si el rol consulta también los eventos de

@@ -57,11 +57,11 @@ func (servicio *ServicioConsulta) Configuracion() Configuracion {
 		claveDemo = servicio.claveDemo
 	}
 	return Configuracion{
-		Estados:        dominio.DefinicionEstados,
-		Roles:          dominio.EtiquetasRoles,
-		Momentos:       dominio.MomentosPedagogicos,
-		Acciones:       dominio.DefinicionAccionesAuditoria,
-		AccionesSesion: dominio.DefinicionAccionesSesion,
+		Estados:        dominio.DefinicionEstados(),
+		Roles:          dominio.EtiquetasRoles(),
+		Momentos:       dominio.MomentosPedagogicos(),
+		Acciones:       dominio.DefinicionAccionesAuditoria(),
+		AccionesSesion: dominio.DefinicionAccionesSesion(),
 		Demo: ConfiguracionDemo{
 			Clave:   claveDemo,
 			Cuentas: cuentasDemo,
@@ -77,7 +77,7 @@ type Catalogo struct {
 }
 
 func (servicio *ServicioConsulta) Catalogo() Catalogo {
-	return Catalogo{Programas: dominio.OrdenProgramas, Temas: dominio.CatalogoTemas}
+	return Catalogo{Programas: dominio.OrdenProgramas(), Temas: dominio.CatalogoTemas()}
 }
 
 // Instructores devuelve el catálogo de instructores con su identidad

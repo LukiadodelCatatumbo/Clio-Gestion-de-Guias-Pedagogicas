@@ -30,14 +30,13 @@ import {
   obtenerTemas,
   quienSoy,
 } from "@/src/services/api";
-import { navigationConfig } from "@/src/config/navigation";
 
 const SESION_KEY = "sesion";
 
-// Estado inicial mientras llega GET /api/config. La pista de cuentas de
-// demostración se muestra desde el primer render (el backend las siembra con
-// estas mismas 10 cuentas y la clave compartida); la configuración real del
-// backend la reemplaza al cargar.
+// Estado inicial mientras llega GET /api/config. La configuración real del
+// backend la reemplaza al cargar; aquí no se replican cuentas ni credenciales
+// demo (el backend es la única fuente de verdad y la clave nunca vive en el
+// bundle del frontend).
 const CONFIG_VACIA = {
   estados: {},
   roles: {},
@@ -45,19 +44,8 @@ const CONFIG_VACIA = {
   accionesAuditoria: {},
   accionesSesion: {},
   demo: {
-    clave: "sena2026",
-    cuentas: [
-      { usuario: "superadmin", rol: "superadmin" },
-      { usuario: "coordinador", rol: "coordinador" },
-      { usuario: "cmendoza", rol: "instructor" },
-      { usuario: "arestrepo", rol: "instructor" },
-      { usuario: "jpalacios", rol: "instructor" },
-      { usuario: "lgomez", rol: "instructor" },
-      { usuario: "mtorres", rol: "instructor" },
-      { usuario: "dramirez", rol: "instructor" },
-      { usuario: "cruiz", rol: "instructor" },
-      { usuario: "svaldes", rol: "instructor" },
-    ],
+    clave: "",
+    cuentas: [],
   },
 };
 
@@ -91,7 +79,6 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const guardada = leerSesionGuardada();
     if (guardada) {
-      navigationConfig.setPermisos(guardada.permisos ?? {});
       sesionRef.current = guardada;
       setSesion(guardada);
     }
@@ -107,7 +94,6 @@ export function AuthProvider({ children }) {
       // Ignorar restricciones de storage
     }
     sesionRef.current = null;
-    navigationConfig.setPermisos({});
     setSesion(null);
   }, []);
 
@@ -121,7 +107,6 @@ export function AuthProvider({ children }) {
     quienSoy(token)
       .then((u) => {
         if (!vigente) return;
-        navigationConfig.setPermisos(u.permisos ?? {});
         setSesion((s) => (s && s.token === token ? { ...s, ...u } : s));
       })
       .catch((err) => {
@@ -158,7 +143,6 @@ export function AuthProvider({ children }) {
       // Ignorar restricciones de storage
     }
     sesionRef.current = data;
-    navigationConfig.setPermisos(data.permisos ?? {});
     setSesion(data);
     return data;
   }, []);

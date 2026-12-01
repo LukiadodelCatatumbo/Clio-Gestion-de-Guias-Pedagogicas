@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 import { mensajeConfirmacion } from "@/components/app/accionesGuia";
@@ -42,10 +42,12 @@ export function useAccionesGuia({ sesion, recargar, navegar, alEliminar } = {}) 
   const recargarRef = useRef(recargar);
   const navegarRef = useRef(navegar);
   const alEliminarRef = useRef(alEliminar);
-  sesionRef.current = sesion;
-  recargarRef.current = recargar;
-  navegarRef.current = navegar;
-  alEliminarRef.current = alEliminar;
+  useEffect(() => {
+    sesionRef.current = sesion;
+    recargarRef.current = recargar;
+    navegarRef.current = navegar;
+    alEliminarRef.current = alEliminar;
+  }, [sesion, recargar, navegar, alEliminar]);
 
   const notificar = useCallback(
     (mensaje, variante = "success") => {

@@ -86,6 +86,21 @@ export function listarGuias({ q = "", estado = "", page = 1, limit = 100 } = {})
   return api(`/api/paginas?${params}`);
 }
 
+/** Reúne todas las páginas del listado sin imponer un tope de registros. */
+export async function listarTodasGuias() {
+  const primera = await listarGuias({ page: 1 });
+  const paginas = [...(primera.paginas ?? [])];
+  const totalPaginas = Math.max(1, primera.totalPaginas || 1);
+  const limite = primera.limit || 100;
+
+  for (let page = 2; page <= totalPaginas; page += 1) {
+    const respuesta = await listarGuias({ page, limit: limite });
+    paginas.push(...(respuesta.paginas ?? []));
+  }
+
+  return paginas;
+}
+
 /** Detalle de una guía (ruta pública del backend). */
 export function obtenerGuia(id) {
   return api(`/api/paginas/${id}`);

@@ -73,7 +73,11 @@ func (c *RepoCuentas) sembrar() error {
 		{Usuario: "svaldes", Nombre: "Instructora Sofía Valdés", Rol: dominio.RolInstructor},
 	}
 	for i := range c.lista {
-		c.lista[i].ClaveHash = c.hasher.Hash(ClaveDemo)
+		hash, err := c.hasher.Hash(ClaveDemo)
+		if err != nil {
+			return fmt.Errorf("no se pudo generar el hash de la cuenta demo %q: %w", c.lista[i].Usuario, err)
+		}
+		c.lista[i].ClaveHash = hash
 	}
 	return nil
 }

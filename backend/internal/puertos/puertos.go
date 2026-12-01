@@ -17,9 +17,10 @@ type GeneradorIDs interface {
 }
 
 // HasherClaves deriva y verifica claves con una función de hash resistente.
-// Hash se usa al crear/cambiar claves; Verificar, al iniciar sesión.
+// Hash se usa al crear/cambiar claves y devuelve errores de derivación;
+// Verificar, al iniciar sesión.
 type HasherClaves interface {
-	Hash(clave string) string
+	Hash(clave string) (string, error)
 	Verificar(hash, clave string) bool
 }
 
@@ -71,8 +72,9 @@ type RepositorioCuentas interface {
 // RepositorioSesiones mantiene los tokens de sesión activos con expiración
 // y renovación deslizante.
 type RepositorioSesiones interface {
-	// Crear registra una sesión para el usuario y devuelve el token.
-	Crear(usuario string) string
+	// Crear registra una sesión para el usuario y devuelve el token o un error
+	// si no puede obtener entropía criptográfica.
+	Crear(usuario string) (string, error)
 	// Buscar devuelve el usuario del token si está vigente y renueva su
 	// expiración; si expiró, lo elimina y falla.
 	Buscar(token string) (string, bool)

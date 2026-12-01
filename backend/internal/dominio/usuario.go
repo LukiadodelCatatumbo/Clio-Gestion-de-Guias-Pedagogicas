@@ -11,10 +11,19 @@ const (
 
 // EtiquetasRoles son los nombres legibles de cada rol, compartidos con el
 // frontend vía GET /api/config (el frontend no replica estos valores).
-var EtiquetasRoles = map[string]string{
+var etiquetasRoles = map[string]string{
 	RolSuperadmin:  "Superadministrador",
 	RolCoordinador: "Coordinación Académica",
 	RolInstructor:  "Instructor",
+}
+
+// EtiquetasRoles devuelve una copia de las etiquetas legibles por rol.
+func EtiquetasRoles() map[string]string {
+	copia := make(map[string]string, len(etiquetasRoles))
+	for rol, etiqueta := range etiquetasRoles {
+		copia[rol] = etiqueta
+	}
+	return copia
 }
 
 // Usuario es una cuenta de acceso a la plataforma. La identidad es el campo

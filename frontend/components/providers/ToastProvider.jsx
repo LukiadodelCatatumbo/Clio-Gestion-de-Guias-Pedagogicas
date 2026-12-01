@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useCallback } from "react";
+import React, { createContext, useContext, useState, useCallback, useRef, useEffect } from "react";
 import { X } from "lucide-react";
 
 const ToastContext = createContext(null);
@@ -31,6 +31,17 @@ const VARIANT_GLYPH = {
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
+  // Timers de auto-cierre por toast: se cancelan al quitar el toast o al
+  // desmontar el provider (sin fugas ni setState tras desmontar).
+  const timersRef = useRef(new Map());
+
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      timers.forEach((timer) => clearTimeout(timer));
+      timers.clear();
+    };
+  }, []);
 
   const addToast = useCallback(
     ({ title, message, description, type, variant, duration = 5000, action } = {}) => {
@@ -41,9 +52,11 @@ export function ToastProvider({ children }) {
       setToasts((prev) => [...prev.slice(-2), newToast]);
 
       if (duration > 0) {
-        setTimeout(() => {
+        const timer = setTimeout(() => {
+          timersRef.current.delete(id);
           setToasts((prev) => prev.filter((t) => t.id !== id));
         }, duration);
+        timersRef.current.set(id, timer);
       }
       return id;
     },
@@ -51,6 +64,11 @@ export function ToastProvider({ children }) {
   );
 
   const removeToast = useCallback((id) => {
+    const timer = timersRef.current.get(id);
+    if (timer) {
+      clearTimeout(timer);
+      timersRef.current.delete(id);
+    }
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 

@@ -16,10 +16,19 @@ const VALID_FONT_SIZES = new Set(FONT_SIZES.map((item) => item.value));
 function resolveActionTitle(el) {
   if (!el) return "Ejecutar acción";
   if (el.dataset?.actionTitle) return el.dataset.actionTitle;
-  if (el.dataset?.action) return el.dataset.action;
 
   const aria = el.getAttribute?.("aria-label");
   if (aria && aria.trim()) return aria.trim();
+
+  const labelledBy = el.getAttribute?.("aria-labelledby");
+  if (labelledBy) {
+    const label = labelledBy
+      .split(/\s+/)
+      .map((id) => document.getElementById(id)?.textContent?.trim())
+      .filter(Boolean)
+      .join(" ");
+    if (label) return label;
+  }
 
   const existingTitle = el.dataset?.originalTitle || el.getAttribute?.("title");
   if (existingTitle && existingTitle.trim() && !existingTitle.startsWith("Acción:")) {
@@ -32,15 +41,6 @@ function resolveActionTitle(el) {
     return firstLine;
   }
 
-  const html = el.innerHTML || "";
-  const cls = String(el.className || "");
-  if (/trash|eliminar|delete/i.test(html) || /rose-|red-/i.test(cls)) return "Eliminar registro";
-  if (/pencil|edit|editar/i.test(html)) return "Editar registro";
-  if (/refresh|recargar|actualizar/i.test(html)) return "Refrescar datos";
-  if (/upload|subir|import/i.test(html)) return "Cargar archivo / Importar";
-  if (/plus|agregar|crear/i.test(html)) return "Registrar nuevo";
-  if (/bell|notif/i.test(html)) return "Ver notificaciones";
-  if (/sun|moon|theme/i.test(html)) return "Cambiar tema Claro / Oscuro";
   if (el.getAttribute?.("role") === "switch") return "Alternar estado activo / inactivo";
   if (el.type === "submit") return "Guardar formulario";
 

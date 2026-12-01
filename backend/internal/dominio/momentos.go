@@ -9,7 +9,7 @@ type MomentoDef struct {
 	Descripcion string `json:"descripcion"`
 }
 
-var MomentosPedagogicos = []MomentoDef{
+var momentosPedagogicos = []MomentoDef{
 	{
 		Nombre:      "Reflexión inicial",
 		Descripcion: "Actividades de reflexión inicial: saberes previos, motivación y pregunta problematizadora del tema.",
@@ -26,4 +26,9 @@ var MomentosPedagogicos = []MomentoDef{
 		Nombre:      "Transferencia del conocimiento",
 		Descripcion: "Actividades de transferencia: aplicación del saber en el proyecto formativo o el contexto productivo real.",
 	},
+}
+
+// MomentosPedagogicos devuelve una copia de los momentos base.
+func MomentosPedagogicos() []MomentoDef {
+	return append([]MomentoDef(nil), momentosPedagogicos...)
 }

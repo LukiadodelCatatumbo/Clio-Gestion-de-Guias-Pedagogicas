@@ -116,8 +116,9 @@ func (servicio *ServicioGuias) Validar(guia dominio.Guia) error {
 // estadosValidos se deriva de DefinicionEstados (fuente única, compartida
 // con el frontend vía GET /api/config).
 var estadosValidos = func() map[string]bool {
-	m := make(map[string]bool, len(dominio.DefinicionEstados))
-	for e := range dominio.DefinicionEstados {
+	estados := dominio.DefinicionEstados()
+	m := make(map[string]bool, len(estados))
+	for e := range estados {
 		m[e] = true
 	}
 	return m

@@ -2,10 +2,10 @@ package dominio
 
 import "strings"
 
-// CatalogoTemas define, por programa de formación, los temas (competencias)
-// válidos para una guía de aprendizaje. Es la única fuente de verdad: el
-// backend rechaza cualquier tema fuera de este catálogo.
-var CatalogoTemas = map[string][]string{
+// catalogoTemas contiene, por programa de formación, los temas
+// (competencias) válidos para una guía de aprendizaje. Es la única fuente
+// de verdad: el backend rechaza cualquier tema fuera de este catálogo.
+var catalogoTemas = map[string][]string{
 	"Análisis y Desarrollo de Software (ADSO)": {
 		"Fundamentos de Programación",
 		"Programación Orientada a Objetos",
@@ -49,17 +49,32 @@ var CatalogoTemas = map[string][]string{
 }
 
 // OrdenProgramas es el orden de presentación de los programas en la UI.
-var OrdenProgramas = []string{
+var ordenProgramas = []string{
 	"Análisis y Desarrollo de Software (ADSO)",
 	"Técnico en Sistemas",
 	"Formación de Instructores",
 	"Transversal",
 }
 
+// CatalogoTemas devuelve una copia del catálogo para impedir que consumidores
+// alteren las reglas de validación compartidas del dominio.
+func CatalogoTemas() map[string][]string {
+	copia := make(map[string][]string, len(catalogoTemas))
+	for programa, temas := range catalogoTemas {
+		copia[programa] = append([]string(nil), temas...)
+	}
+	return copia
+}
+
+// OrdenProgramas devuelve una copia del orden de presentación.
+func OrdenProgramas() []string {
+	return append([]string(nil), ordenProgramas...)
+}
+
 // TemaValido indica si el tema pertenece al catálogo del programa indicado.
 func TemaValido(programa, tema string) bool {
 	tema = strings.TrimSpace(tema)
-	for _, t := range CatalogoTemas[programa] {
+	for _, t := range catalogoTemas[programa] {
 		if strings.EqualFold(t, tema) {
 			return true
 		}

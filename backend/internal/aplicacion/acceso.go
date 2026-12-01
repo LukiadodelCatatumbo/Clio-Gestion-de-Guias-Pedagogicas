@@ -1,6 +1,8 @@
 package aplicacion
 
 import (
+	"fmt"
+
 	"sena-pedagogica/backend/internal/dominio"
 	"sena-pedagogica/backend/internal/puertos"
 )
@@ -47,8 +49,11 @@ func (servicio *ServicioAcceso) Login(usuario, clave, ip string) (ResultadoLogin
 		servicio.auditoria.Registrar(usuario, dominio.AccionLoginFallido, "")
 		return ResultadoLogin{}, ErrCredencialesInvalidas
 	}
+	token, err := servicio.sesiones.Crear(cuenta.Usuario)
+	if err != nil {
+		return ResultadoLogin{}, fmt.Errorf("%w: %v", ErrCrearSesion, err)
+	}
 	servicio.limitador.RegistrarExito(usuario)
-	token := servicio.sesiones.Crear(cuenta.Usuario)
 	servicio.auditoria.Registrar(cuenta.Usuario, dominio.AccionLogin, "")
 	return ResultadoLogin{Token: token, ExpiraEn: int(servicio.sesiones.TTL().Seconds()), Usuario: cuenta}, nil
 }

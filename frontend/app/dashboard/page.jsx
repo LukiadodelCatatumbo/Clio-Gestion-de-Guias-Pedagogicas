@@ -26,7 +26,7 @@ import { DialogoRechazo } from "@/components/app/DialogoRechazo";
 import { useAccionesGuia } from "@/components/app/useAccionesGuia";
 import { appConfig } from "@/src/config/app.config";
 import { useAuth } from "@/src/context/AuthContext";
-import { listarGuias, obtenerStats } from "@/src/services/api";
+import { listarTodasGuias, obtenerStats } from "@/src/services/api";
 
 export default function DashboardPage() {
   const { sesion, sesionCargada, permisos, config, catalogo, verificando } = useAuth();
@@ -53,10 +53,10 @@ export default function DashboardPage() {
     setCargando(true);
     try {
       const [lista, estadisticas] = await Promise.all([
-        listarGuias({ limit: appConfig.listado.limiteMaximo }),
+        listarTodasGuias(),
         obtenerStats(),
       ]);
-      setGuias(lista.paginas ?? []);
+      setGuias(lista);
       setStats(estadisticas);
     } catch (err) {
       notificar(`Error cargando las guías: ${err.message}`, "error");

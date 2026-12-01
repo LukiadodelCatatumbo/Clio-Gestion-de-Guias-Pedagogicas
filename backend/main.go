@@ -89,7 +89,11 @@ func main() {
 		if *nuevaClave == "" {
 			log.Fatal("usa -clave para indicar la nueva contraseña")
 		}
-		if err := repoCuentas.CambiarClave(*usuarioClave, hasher.Hash(*nuevaClave)); err != nil {
+		hash, err := hasher.Hash(*nuevaClave)
+		if err != nil {
+			log.Fatalf("no se pudo generar el hash de la nueva clave: %v", err)
+		}
+		if err := repoCuentas.CambiarClave(*usuarioClave, hash); err != nil {
 			log.Fatalf("no se pudo cambiar la clave: %v", err)
 		}
 		log.Printf("clave de %q actualizada. Nota: la pista de claves del login aplica solo a las cuentas demo sin modificar.", *usuarioClave)

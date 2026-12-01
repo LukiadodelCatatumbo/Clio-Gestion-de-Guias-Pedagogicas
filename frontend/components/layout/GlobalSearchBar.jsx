@@ -14,7 +14,7 @@ import {
   SearchX,
   RotateCcw,
 } from "lucide-react";
-import { navigationConfig } from "@/src/config/navigation";
+import { spotlightItems } from "@/src/config/navigation";
 
 // El piloto solo indexa módulos del aplicativo; ampliar SEARCH_CATEGORIES
 // únicamente si aparecen nuevos tipos de contenido.
@@ -189,7 +189,7 @@ export function GlobalSearchBar({
   const inputRef = useRef(null);
 
   const allItems = useMemo(() => {
-    const raw = navigationConfig.spotlightItems || [];
+    const raw = spotlightItems || [];
     return raw.map((it, idx) => normalizeSpotlightItem(it, idx));
   }, []);
 

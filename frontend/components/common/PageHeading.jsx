@@ -3,13 +3,14 @@
 import React from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { navigationConfig } from "@/src/config/navigation";
+import { construirSidebarGroups } from "@/src/config/navigation";
+import { useAuth } from "@/src/context/AuthContext";
 
-function buildBreadcrumbForHref(navHref) {
+function buildBreadcrumbForHref(navHref, permisos) {
   const crumbs = [{ label: "Inicio", href: "/dashboard" }];
   if (!navHref || navHref === "/dashboard") return crumbs;
 
-  for (const group of navigationConfig.sidebarGroups || []) {
+  for (const group of construirSidebarGroups(permisos)) {
     for (const item of group.items || []) {
       if (item.href === navHref) {
         crumbs.push({ label: item.label });
@@ -35,7 +36,8 @@ function buildBreadcrumbForHref(navHref) {
  * `actions` (por ejemplo, los badges del visor).
  */
 export function PageHeading({ navHref, title, subtitle, breadcrumb: customBreadcrumb, actions }) {
-  const breadcrumb = customBreadcrumb || buildBreadcrumbForHref(navHref);
+  const { permisos } = useAuth();
+  const breadcrumb = customBreadcrumb || buildBreadcrumbForHref(navHref, permisos);
   const heading = title || breadcrumb[breadcrumb.length - 1]?.label || "";
 
   return (

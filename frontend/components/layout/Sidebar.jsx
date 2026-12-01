@@ -4,7 +4,8 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronRight, X } from "lucide-react";
-import { navigationConfig } from "@/src/config/navigation";
+import { construirSidebarGroups } from "@/src/config/navigation";
+import { useAuth } from "@/src/context/AuthContext";
 
 function matchesHref(pathname, href) {
   if (!href) return false;
@@ -230,7 +231,8 @@ function AcordeonItem({ item, childActive, isExpanded, onToggle, pathname, onClo
 
 export function Sidebar({ isCollapsed, isMobileOpen, onCloseMobile }) {
   const pathname = usePathname();
-  const groups = useMemo(() => navigationConfig.sidebarGroups || [], []);
+  const { permisos } = useAuth();
+  const groups = useMemo(() => construirSidebarGroups(permisos), [permisos]);
   const [collapsedPopover, setCollapsedPopover] = useState(null);
   const navRef = useRef(null);
 

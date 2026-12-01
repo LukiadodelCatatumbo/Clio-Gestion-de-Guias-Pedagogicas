@@ -45,10 +45,7 @@ export const appConfig = {
     auditoria: "/auditoria",
   },
 
-  // Consulta del listado: límite aceptado por GET /api/paginas (backend
-  // valida como máximo 100 por solicitud).
   listado: {
-    limiteMaximo: 100,
     limiteAuditoria: 12,
   },
 };

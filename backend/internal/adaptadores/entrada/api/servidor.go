@@ -319,6 +319,10 @@ func responderResultadoGuia(w http.ResponseWriter, deps Dependencias, status int
 }
 
 func responderErrorLogin(w http.ResponseWriter, err error) {
+	if errors.Is(err, aplicacion.ErrCrearSesion) {
+		writeError(w, http.StatusInternalServerError, "no se pudo iniciar la sesión")
+		return
+	}
 	var peticiones aplicacion.ErrorPeticiones
 	if errors.As(err, &peticiones) {
 		writeError(w, http.StatusTooManyRequests, peticiones.Error())

@@ -90,6 +90,24 @@ describe("Botones según la matriz de permisos", () => {
 });
 
 describe("Tabla del listado (ReusableTable Two-Tier)", () => {
+  it("recupera todas las páginas del backend, no solo los primeros 100 registros", async () => {
+    const { backend } = renderPagina(DashboardPage, {
+      usuario: "coordinador",
+      backend: { paginas: paginaLote(125) },
+    });
+
+    await waitFor(() => {
+      expect(ultimaConsultaLista(backend).searchParams.get("page")).toBe("2");
+    });
+    expect(ultimaConsultaLista(backend).searchParams.get("limit")).toBe("100");
+    expect(
+      within(screen.getByRole("navigation", { name: "Paginación de tabla" })).getByText("125"),
+    ).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Última página" }));
+    expect(await screen.findByText("Guía de prueba 125")).toBeInTheDocument();
+  });
+
   it("pagina en el cliente, filtra por estado y limpia los filtros", async () => {
     const { backend } = renderPagina(DashboardPage, {
       usuario: "coordinador",

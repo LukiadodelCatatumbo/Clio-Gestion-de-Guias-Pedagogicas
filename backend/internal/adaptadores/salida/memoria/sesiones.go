@@ -3,6 +3,8 @@ package memoria
 import (
 	"crypto/rand"
 	"encoding/hex"
+	"fmt"
+	"io"
 	"sync"
 	"time"
 )
@@ -17,6 +19,7 @@ type Sesiones struct {
 	mu              sync.Mutex
 	ttl             time.Duration
 	sesionesActivas map[string]sesion
+	fuenteAleatoria io.Reader
 }
 
 type sesion struct {
@@ -30,7 +33,7 @@ func NewSesiones() *Sesiones {
 
 // NewSesionesConTTL permite sesiones de vida corta (para tests).
 func NewSesionesConTTL(ttl time.Duration) *Sesiones {
-	return &Sesiones{ttl: ttl, sesionesActivas: map[string]sesion{}}
+	return &Sesiones{ttl: ttl, sesionesActivas: map[string]sesion{}, fuenteAleatoria: rand.Reader}
 }
 
 // TTL devuelve la vida de las sesiones (el login la expone como expiraEn).
@@ -39,14 +42,20 @@ func (sesiones *Sesiones) TTL() time.Duration {
 }
 
 // Crear registra una sesión para el usuario y devuelve el token.
-func (sesiones *Sesiones) Crear(usuario string) string {
+func (sesiones *Sesiones) Crear(usuario string) (string, error) {
 	sesiones.mu.Lock()
 	defer sesiones.mu.Unlock()
 	b := make([]byte, 16)
-	_, _ = rand.Read(b)
+	fuente := sesiones.fuenteAleatoria
+	if fuente == nil {
+		fuente = rand.Reader
+	}
+	if _, err := io.ReadFull(fuente, b); err != nil {
+		return "", fmt.Errorf("generar token de sesión: %w", err)
+	}
 	token := hex.EncodeToString(b)
 	sesiones.sesionesActivas[token] = sesion{usuario: usuario, expiracion: time.Now().Add(sesiones.ttl)}
-	return token
+	return token, nil
 }
 
 // Buscar devuelve el usuario del token si la sesión está vigente y renueva

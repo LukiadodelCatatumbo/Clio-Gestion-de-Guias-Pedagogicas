@@ -10,12 +10,12 @@ func NewHasherBcrypt(costo int) *HasherBcrypt {
 	return &HasherBcrypt{costo: costo}
 }
 
-func (h *HasherBcrypt) Hash(clave string) string {
+func (h *HasherBcrypt) Hash(clave string) (string, error) {
 	hash, err := bcrypt.GenerateFromPassword([]byte(clave), h.costo)
 	if err != nil {
-		panic(err)
+		return "", err
 	}
-	return string(hash)
+	return string(hash), nil
 }
 
 func (h *HasherBcrypt) Verificar(hash, clave string) bool {

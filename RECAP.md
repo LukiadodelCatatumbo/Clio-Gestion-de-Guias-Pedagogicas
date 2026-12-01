@@ -26,6 +26,30 @@ verde #39A900, MIV 2024 / Res. 1825).
 fijado en `frontend/package.json` y aprobación de builds en `frontend/pnpm-workspace.yaml`
 (`allowBuilds: esbuild: true` — pnpm 11 bloquea postinstall por defecto).
 
+## Estado vigente — 2026-12-01
+
+Últimos cambios aplicados y comprobados:
+
+- **Permisos y navegación**: `navigation.js` ya no mantiene un singleton mutable; el
+  Sidebar y PageHeading derivan sus grupos desde `AuthContext`. Las cuentas y la clave
+  demo tampoco se duplican en `CONFIG_VACIA` del frontend: `/api/config` las entrega
+  cuando el modo demo está activo.
+- **Dashboard sin truncamiento**: `listarTodasGuias()` recorre las páginas del endpoint
+  (hasta 100 por solicitud) y entrega todas las guías a `ReusableTable`, que conserva
+  filtros y paginación en cliente. No hay debounce en esa búsqueda de tabla.
+- **Errores de seguridad explícitos**: `HasherClaves.Hash` y `RepositorioSesiones.Crear`
+  devuelven errores; fallos de bcrypt o de `crypto/rand` se propagan sin emitir un hash
+  o token degenerado. El login responde 500 si no puede crear la sesión.
+- **React y accesibilidad**: `useAccionesGuia` actualiza las refs en `useEffect`;
+  `AccessibilityWidget` resuelve nombres de acción desde `aria-label`,
+  `aria-labelledby`, `title` o texto visible, sin inspeccionar `innerHTML` ni clases.
+- **Dominio inmutable hacia consumidores**: catálogos, definiciones y permisos ya no
+  exponen sus mapas/slices internos; sus funciones públicas devuelven copias.
+- **Calidad verificada**: frontend 36/36 pruebas, `pnpm lint`, `pnpm build`, `go test
+  ./...`, `go test -race ./...`, `go vet ./...` y `git diff --check` pasaron. Permanecen
+  avisos no bloqueantes: atributos `unoptimized`/`priority` en el mock de `next/image`
+  y la deprecación de `next lint`.
+
 ## Estructura
 
 ```
@@ -80,7 +104,7 @@ sena-pedagogica/
 │   ├── src/config/                    # app.config.js + navigation.js (adaptación)
 │   ├── src/context/AuthContext.jsx    # sesión Bearer (localStorage.sesion) + /api/me
 │   ├── src/services/api.js            # cliente fetch de todos los endpoints REST
-│   ├── tests/                         # workspace pnpm con la suite vitest (35 tests,
+│   ├── tests/                         # workspace pnpm con la suite vitest (36 tests,
 │   │                                  # backend fake sobre fetch + mocks de next/navigation)
 │   ├── public/                        # fonts/inter-variable.woff2, logos SENA, sena-fondo-login.jpg
 │   ├── next.config.mjs                # output: "export", trailingSlash: true
@@ -111,14 +135,18 @@ Un fallo de red (backend caído) muestra en la UI un mensaje accionable en lugar
    `data/usuarios.json` (seed al primer arranque con las mismas 10 cuentas).
    **Clave compartida de demostración `sena2026` para todas las cuentas**
    (decisión del usuario tras probar claves individuales `sena2026.<usuario>`):
-   se expone por `/api/config` (`demo.clave`) para la pantalla de login; nunca
-   en texto plano en el código. Cambio de clave individual administrativo:
+   el backend la conserva para sembrar cuentas demo y la expone por `/api/config`
+   (`demo.clave`) para la pantalla de login; ya no se replica en el bundle del frontend.
+   Cambio de clave individual administrativo:
    `go run . -set-password usuario -clave nueva` (requiere reinicio; la pista
    del login aplica solo a las cuentas demo sin modificar). `instructores.go`
    ELIMINADO: el catálogo de instructores se deriva de las cuentas con rol
-   instructor.
+   instructor. `HasherClaves.Hash` devuelve errores (incluida la clave sobre el
+   máximo de bcrypt); el arranque y `-set-password` fallan explícitamente sin panic.
 2. **Sesiones con expiración**: TTL 8 h con **renovación deslizante** (cada petición
    autenticada extiende la vigencia), poda cada 10 min desde main, `expiraEn` en el login.
+   La generación de tokens propaga errores de `crypto/rand`; un fallo no registra ni
+   devuelve una sesión.
 3. **CORS por origen**: `-cors` (default `http://localhost:3099,http://127.0.0.1:3099` — loopback
    en el puerto de desarrollo del front; lista por coma); refleja
    el Origin solo si está autorizado; sin Origin no hay cabeceras CORS;
@@ -130,7 +158,7 @@ Un fallo de red (backend caído) muestra en la UI un mensaje accionable en lugar
    logout, crear, editar, publicar, devolver, eliminar, inhabilitar, habilitar, cambiar_clave.
    `GET /api/auditoria?limit=` (default 50, máx 500, más recientes primero) solo para
    coordinador/superadmin (acción `auditoria` en la matriz → llega a la UI vía /api/me).
-   Sin panel en la UI (decisión del usuario; posible trabajo futuro).
+   El panel en la UI permite filtrar por usuario/acción y paginar los resultados.
 
 ## Modelo de datos (Pagina)
 
@@ -228,8 +256,10 @@ matrizPermisos = {
   expirada no pregunta.
 - Toast con timer en `useRef` (cleanup); `useCallback` en cargar/cerrarSesion/mostrarToast
   (sin eslint-disable); ESLint 9 (`pnpm lint` pasa).
-- Paginación: controles «Anterior / Página X de Y · N páginas / Siguiente»; reset a página 1
-  al filtrar; debounce 300 ms.
+- Paginación de tabla: controles «Anterior / Página X de Y · N páginas / Siguiente»;
+  reset a página 1 al filtrar. El dashboard recupera todas las páginas del backend en
+  solicitudes de hasta 100 registros y luego filtra/pagina en cliente; el campo de
+  búsqueda de `ReusableTable` no usa debounce.
 - **AsistenteGuia por pasos** (reemplaza al modal CRUD): paso 1 identificación (programa,
   tema dependiente del catálogo, presentación, etiquetas y "Instructor responsable" como
   campo de solo lectura con el propio instructor); un paso por momento pedagógico base
@@ -503,6 +533,14 @@ matrizPermisos = {
 
 ## Auditoría de antipatrones: LO PENDIENTE (siguiente paso natural)
 
+**Corregidos en la pasada del 2026-12-01**: navegación ligada al primer render y estado
+global mutable de permisos; duplicación de credenciales demo en el bundle; temporizadores
+de toast sin cleanup; truncamiento del dashboard al primer máximo de 100; `panic` de
+bcrypt; error de `crypto/rand` ignorado al generar sesiones; mapas/slices mutables del
+dominio expuestos; mutación de refs durante render y heurística de accesibilidad basada
+en HTML/clases. Hay pruebas nuevas para los errores de hash/entropía, copias de catálogos
+y permisos, y recuperación del dashboard con más de 100 guías.
+
 Ya corregidos: bypass de inhabilitada vía PUT, reasignación de autor, autorización
 dispersa → matriz+middleware, duplicación FE/BE → /api/config, eslint-disable →
 useCallback, toast timers → ref, sin paginación → envelope+UI, deploy 2 procesos →
@@ -529,12 +567,13 @@ dependencias nuevas; comentario de devolución dentro del visor, fuera del papel
 **Pendientes (por prioridad):**
 1. ✅ COMPLETADO (2026-11-27): panel de auditoría en la interfaz con paginación y
    filtros por usuario/acción (endpoint + UI; catálogo de acciones vía /api/config).
-2. Opcional: endpoint de cambio de clave para el propio usuario; notificación "in-app"
+2. Siguiente revisión de deuda: pruebas unitarias aisladas de `aplicacion` con fakes;
+   reducir N+1 de resolución de autores/usuarios; evitar copiar y ordenar guías varias
+   veces en una misma consulta; revisar reglas de visibilidad de auditoría en el handler
+   HTTP y la orquestación de migraciones/cambio de clave desde `main.go`.
+3. Opcional: endpoint de cambio de clave para el propio usuario; notificación "in-app"
    al instructor cuando la coordinación devuelve su guía (hoy se ve al recargar o al
-   abrir el visor).
-3. Exportación a PDF alternativa al diálogo de impresión (hoy: window.print + @media
-   print, verificado que el navegador soporta el CSS; un botón nativo sin diálogo sería
-   trabajo extra con librerías nuevas).
+   abrir el visor); exportación PDF alternativa al diálogo de impresión.
 
 ## Ubicación de los archivos
 
@@ -557,7 +596,7 @@ dependencias nuevas; comentario de devolución dentro del visor, fuera del papel
 - Gate del estándar UI verificado: `check-ap-compliance` 100/100 APPROVED (32/32 detectores
   estáticos, 0 fallos runtime en 6 rutas) tras limpiar `out/` (el validador escanea
   el árbol: no dejar artefactos de build en el proyecto).
-- La suite vitest (35 tests) vive en `frontend/tests/` con mocks de `next/navigation`
+- La suite vitest (36 tests) vive en `frontend/tests/` con mocks de `next/navigation`
   en `tests/src/setup.jsx`; correr con `pnpm test` desde `frontend/`.
 - Las claves demo vuelven a ser la compartida `sena2026` (decisión del usuario);
   los hash bcrypt viven en `data/usuarios.json` (se regeneró al cambiar el esquema).

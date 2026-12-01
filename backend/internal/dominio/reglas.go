@@ -48,7 +48,12 @@ func TienePermiso(rol, accion string) bool {
 // PermisosDe devuelve la fila de la matriz del rol (login y /api/me la
 // entregan al frontend para que gobierne sus botones con las mismas reglas).
 func PermisosDe(rol string) map[string]bool {
-	return matrizPermisos[rol]
+	permisos := matrizPermisos[rol]
+	copia := make(map[string]bool, len(permisos))
+	for accion, permitido := range permisos {
+		copia[accion] = permitido
+	}
+	return copia
 }
 
 // ValidarCreacion aplica las reglas de creación que dependen del rol y del

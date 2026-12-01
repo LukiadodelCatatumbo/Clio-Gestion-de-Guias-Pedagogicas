@@ -24,6 +24,9 @@ var ErrNoEncontrada = errors.New("página no encontrada")
 // ErrCredencialesInvalidas: login fallido (→ HTTP 401).
 var ErrCredencialesInvalidas = errors.New("usuario o contraseña incorrectos")
 
+// ErrCrearSesion identifica un fallo interno al crear un token de acceso.
+var ErrCrearSesion = errors.New("no se pudo crear la sesión")
+
 // ErrorPeticiones: demasiadas peticiones de login desde la IP (→ HTTP 429).
 type ErrorPeticiones struct{ Espera int }
 
